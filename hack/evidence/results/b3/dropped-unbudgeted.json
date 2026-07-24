@@ -1,0 +1,1 @@
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"pool":"contend-a-loadgen"},"value":[1784934601.211,"0"]},{"metric":{"pool":"contend-b-loadgen"},"value":[1784934601.211,"0"]},{"metric":{"pool":"contend-b"},"value":[1784934601.211,"61"]},{"metric":{"pool":"contend-a"},"value":[1784934601.211,"46"]}]}}

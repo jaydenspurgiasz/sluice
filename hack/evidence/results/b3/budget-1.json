@@ -1,0 +1,49 @@
+{
+    "apiVersion": "sluice.dev/v1",
+    "kind": "TokenBudget",
+    "metadata": {
+        "annotations": {
+            "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"sluice.dev/v1alpha1\",\"kind\":\"TokenBudget\",\"metadata\":{\"annotations\":{},\"name\":\"contend-budget\",\"namespace\":\"demo\"},\"spec\":{\"allocationPolicy\":\"priority\",\"headroomPercent\":10,\"tokensPerMinute\":220000}}\n"
+        },
+        "creationTimestamp": "2026-07-24T23:02:47Z",
+        "generation": 1,
+        "name": "contend-budget",
+        "namespace": "demo",
+        "resourceVersion": "25359",
+        "uid": "58299613-20e2-4c2a-9c6d-b58b5395a990"
+    },
+    "spec": {
+        "allocationPolicy": "priority",
+        "headroomPercent": 10,
+        "tokensPerMinute": 220000
+    },
+    "status": {
+        "allocableTokensPerMinute": 198000,
+        "allocations": [
+            {
+                "granted": 148203,
+                "poolRef": "contend-a",
+                "priority": 100,
+                "requested": 148204
+            },
+            {
+                "granted": 49796,
+                "poolRef": "contend-b",
+                "priority": 10,
+                "requested": 114120
+            }
+        ],
+        "conditions": [
+            {
+                "lastTransitionTime": "2026-07-24T23:02:56Z",
+                "message": "total demand meets or exceeds the allocable budget; lower-priority pools are throttled",
+                "observedGeneration": 1,
+                "reason": "DemandExceedsBudget",
+                "status": "True",
+                "type": "Saturated"
+            }
+        ],
+        "observedGeneration": 1,
+        "observedTokensPerMinute": 161543
+    }
+}

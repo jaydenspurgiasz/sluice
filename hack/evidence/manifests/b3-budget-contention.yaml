@@ -1,0 +1,221 @@
+# B3 scenario: two AgentPools contending for one token-limited LLM provider,
+# with and without a Sluice TokenBudget mediating them. Both pools share the
+# `demo` namespace's existing redis (see smoke-ring.yaml) and the mock
+# provider deployed here.
+#
+# The provider's real capacity (--tokens-per-minute) is set deliberately
+# below what both pools would demand if scaled freely to maxReplicas, so
+# contention is real, not simulated: without a TokenBudget, both pools
+# request replicas independently, overrun the provider, and accumulate
+# agent_tasks_dropped_total (429s past retry). With a TokenBudget whose
+# tokensPerMinute matches the provider's real capacity, Sluice caps each
+# pool's actuated replicas so their combined demand stays under the
+# provider's ceiling, and the higher-priority pool (contend-a) is granted
+# ahead of the lower-priority one (contend-b) when the budget saturates.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mock-provider
+  namespace: demo
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: mock-provider } }
+  template:
+    metadata:
+      labels: { app: mock-provider }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "9091" }
+    spec:
+      containers:
+        - name: mock-provider
+          image: sluice-mock-provider:evidence
+          imagePullPolicy: Never
+          args:
+            - --tokens-per-minute=220000
+            - --listen-addr=:9091
+          ports: [{ containerPort: 9091 }]
+          resources: { requests: { cpu: 20m, memory: 32Mi } }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mock-provider
+  namespace: demo
+spec:
+  selector: { app: mock-provider }
+  ports: [{ port: 9091, targetPort: 9091 }]
+---
+apiVersion: sluice.dev/v1alpha1
+kind: TokenBudget
+metadata:
+  name: contend-budget
+  namespace: demo
+spec:
+  tokensPerMinute: 220000
+  headroomPercent: 10
+  allocationPolicy: priority
+---
+# contend-a: higher priority (100).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: contend-a-loadgen
+  namespace: demo
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: contend-a-loadgen } }
+  template:
+    metadata:
+      labels: { app: contend-a-loadgen, pool: contend-a-loadgen }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "9090" }
+    spec:
+      containers:
+        - name: loadgen
+          image: sluice-reference-workload:evidence
+          imagePullPolicy: Never
+          args:
+            - --pool=contend-a-loadgen
+            - --redis-addr=redis.demo.svc.cluster.local:6379
+            - --arrival-rate-per-min=300
+            - --output-queue=contend-a
+            - --fanout-mean=1.0
+            - --service-time-mean-seconds=0.05
+            - --service-time-stddev-seconds=0.01
+          ports: [{ containerPort: 9090 }]
+          resources: { requests: { cpu: 20m, memory: 32Mi } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: contend-a-target
+  namespace: demo
+  labels: { app: contend-a-target }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: contend-a-target } }
+  template:
+    metadata:
+      labels: { app: contend-a-target, pool: contend-a }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "9090" }
+    spec:
+      containers:
+        - name: workload
+          image: sluice-reference-workload:evidence
+          imagePullPolicy: Never
+          args:
+            - --pool=contend-a
+            - --redis-addr=redis.demo.svc.cluster.local:6379
+            - --input-queue=contend-a
+            - --service-time-mean-seconds=1
+            - --service-time-stddev-seconds=0.2
+            - --provider-url=http://mock-provider.demo.svc.cluster.local:9091
+            - --tokens-per-task=500
+            - --provider-max-retries=2
+          ports: [{ containerPort: 9090 }]
+          resources: { requests: { cpu: 20m, memory: 32Mi } }
+---
+apiVersion: sluice.dev/v1alpha1
+kind: AgentPool
+metadata:
+  name: contend-a
+  namespace: demo
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: contend-a-target
+  metrics:
+    demand: 'sluice_demo_queue_depth{pool="contend-a",queue="contend-a"}'
+    completionRate: 'sum(rate(agent_tasks_completed_total{pool="contend-a"}[1m]))'
+    tokenRate: 'sum(rate(llm_tokens_total{pool="contend-a"}[1m])) * 60'
+  scaling:
+    minReplicas: 1
+    maxReplicas: 6
+    targetQueueLatencySeconds: 15
+    stabilizationWindowSeconds: 30
+    scaleUpRatePerMinute: 10
+  budget:
+    budgetRef: contend-budget
+    priority: 100
+---
+# contend-b: lower priority (10), identical shape.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: contend-b-loadgen
+  namespace: demo
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: contend-b-loadgen } }
+  template:
+    metadata:
+      labels: { app: contend-b-loadgen, pool: contend-b-loadgen }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "9090" }
+    spec:
+      containers:
+        - name: loadgen
+          image: sluice-reference-workload:evidence
+          imagePullPolicy: Never
+          args:
+            - --pool=contend-b-loadgen
+            - --redis-addr=redis.demo.svc.cluster.local:6379
+            - --arrival-rate-per-min=300
+            - --output-queue=contend-b
+            - --fanout-mean=1.0
+            - --service-time-mean-seconds=0.05
+            - --service-time-stddev-seconds=0.01
+          ports: [{ containerPort: 9090 }]
+          resources: { requests: { cpu: 20m, memory: 32Mi } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: contend-b-target
+  namespace: demo
+  labels: { app: contend-b-target }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: contend-b-target } }
+  template:
+    metadata:
+      labels: { app: contend-b-target, pool: contend-b }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "9090" }
+    spec:
+      containers:
+        - name: workload
+          image: sluice-reference-workload:evidence
+          imagePullPolicy: Never
+          args:
+            - --pool=contend-b
+            - --redis-addr=redis.demo.svc.cluster.local:6379
+            - --input-queue=contend-b
+            - --service-time-mean-seconds=1
+            - --service-time-stddev-seconds=0.2
+            - --provider-url=http://mock-provider.demo.svc.cluster.local:9091
+            - --tokens-per-task=500
+            - --provider-max-retries=2
+          ports: [{ containerPort: 9090 }]
+          resources: { requests: { cpu: 20m, memory: 32Mi } }
+---
+apiVersion: sluice.dev/v1alpha1
+kind: AgentPool
+metadata:
+  name: contend-b
+  namespace: demo
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: contend-b-target
+  metrics:
+    demand: 'sluice_demo_queue_depth{pool="contend-b",queue="contend-b"}'
+    completionRate: 'sum(rate(agent_tasks_completed_total{pool="contend-b"}[1m]))'
+    tokenRate: 'sum(rate(llm_tokens_total{pool="contend-b"}[1m])) * 60'
+  scaling:
+    minReplicas: 1
+    maxReplicas: 6
+    targetQueueLatencySeconds: 15
+    stabilizationWindowSeconds: 30
+    scaleUpRatePerMinute: 10
+  budget:
+    budgetRef: contend-budget
+    priority: 10
