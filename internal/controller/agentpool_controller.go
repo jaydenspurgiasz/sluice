@@ -29,7 +29,6 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/builder"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
-	"sigs.k8s.io/controller-runtime/pkg/event"
 	"sigs.k8s.io/controller-runtime/pkg/handler"
 	"sigs.k8s.io/controller-runtime/pkg/log"
 	"sigs.k8s.io/controller-runtime/pkg/predicate"
@@ -721,61 +720,27 @@ func (r *AgentPoolReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	// Periodic reconciliation still happens via RequeueAfter; this predicate
 	// only suppresses the redundant watch-triggered one.
 	//
-	// The TokenBudget watch cannot use GenerationChangedPredicate: its entire
-	// purpose is to react to a status-only change (a fresh allocation table),
-	// which never bumps generation. Left unfiltered, a budgeted pool forms a
-	// two-hop loop with TokenBudgetReconciler's mirror watch below: this
-	// pool's status write re-triggers the budget, whose recomputed status
-	// re-triggers this pool, whose Decide() call always appends a freshly
-	// timestamped Recommendation even when nothing decision-relevant changed
-	// -- so the pool's status is never byte-identical between writes, and the
-	// loop never self-terminates on its own. tokenBudgetAllocationChanged
-	// scopes the watch to the fields this reconciler actually reads.
+	// The TokenBudget watch also needs GenerationChangedPredicate, even
+	// though its purpose is to react to a status-only change (a fresh
+	// allocation table): a first attempt at a value-based predicate here
+	// (comparing Allocations/AllocableTokensPerMinute) still hot-looped live
+	// under real contention, because under continuously changing load every
+	// status write legitimately differs -- there is no value-based line
+	// between "the signal changed" and "the loop is spinning" once the
+	// signal itself never stops changing. Confirmed live: resourceVersion
+	// advancing ~400 per 8s (~1 reconcile per 150ms) under a two-pool budget
+	// contention scenario. GenerationChangedPredicate breaks the loop by
+	// construction instead: neither side's status write can trigger the
+	// other, so there is no status<->status feedback path left. Create,
+	// Delete, and Generic events still pass (GenerationChangedPredicate only
+	// overrides UpdateFunc), so a new or deleted pool still reallocates
+	// immediately (FR-11); the only latency added is a mid-cycle allocation
+	// cut now waiting for the next periodic reconcile (<=RequeueInterval)
+	// instead of reacting within one watch hop -- both controllers already
+	// fully recompute from scratch on that cadence regardless.
 	return ctrl.NewControllerManagedBy(mgr).
 		For(&sluicev1alpha1.AgentPool{}, builder.WithPredicates(predicate.GenerationChangedPredicate{})).
 		Watches(&sluicev1alpha1.TokenBudget{}, handler.EnqueueRequestsFromMapFunc(mapBudgetToPools),
-			builder.WithPredicates(tokenBudgetAllocationChanged)).
+			builder.WithPredicates(predicate.GenerationChangedPredicate{})).
 		Complete(r)
-}
-
-// tokenBudgetAllocationChanged limits AgentPool's watch on TokenBudget to
-// events that can actually change a pool's allocation: creation, deletion,
-// a spec edit (generation bump), or an update whose allocation table
-// differs. Condition-timestamp churn and other allocation-irrelevant status
-// writes must not pass through, or they sustain the loop described above.
-var tokenBudgetAllocationChanged = predicate.Funcs{
-	CreateFunc:  func(event.CreateEvent) bool { return true },
-	DeleteFunc:  func(event.DeleteEvent) bool { return true },
-	GenericFunc: func(event.GenericEvent) bool { return true },
-	UpdateFunc: func(e event.UpdateEvent) bool {
-		oldTB, ok1 := e.ObjectOld.(*sluicev1alpha1.TokenBudget)
-		newTB, ok2 := e.ObjectNew.(*sluicev1alpha1.TokenBudget)
-		if !ok1 || !ok2 {
-			return true
-		}
-		if oldTB.Generation != newTB.Generation {
-			return true
-		}
-		if oldTB.Status.AllocableTokensPerMinute != newTB.Status.AllocableTokensPerMinute {
-			return true
-		}
-		return !allocationsEqual(oldTB.Status.Allocations, newTB.Status.Allocations)
-	},
-}
-
-func allocationsEqual(a, b []sluicev1alpha1.Allocation) bool {
-	if len(a) != len(b) {
-		return false
-	}
-	byPool := make(map[string]sluicev1alpha1.Allocation, len(a))
-	for _, alloc := range a {
-		byPool[alloc.PoolRef] = alloc
-	}
-	for _, alloc := range b {
-		prev, ok := byPool[alloc.PoolRef]
-		if !ok || prev.Granted != alloc.Granted || prev.Requested != alloc.Requested || prev.Priority != alloc.Priority {
-			return false
-		}
-	}
-	return true
 }

@@ -13,7 +13,6 @@ import (
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/builder"
 	"sigs.k8s.io/controller-runtime/pkg/client"
-	"sigs.k8s.io/controller-runtime/pkg/event"
 	"sigs.k8s.io/controller-runtime/pkg/handler"
 	"sigs.k8s.io/controller-runtime/pkg/predicate"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
@@ -168,39 +167,24 @@ func (r *TokenBudgetReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	// without this, TokenBudget's own status write (FR-5-style allocation
 	// reporting) re-triggers its own reconcile every time, hot-looping.
 	//
-	// The AgentPool watch below has the mirror-image problem to AgentPool's
-	// TokenBudget watch: GenerationChangedPredicate would silence the status
-	// updates (replica counts, observed tokens/minute) this reconciler exists
-	// to react to. agentPoolClaimInputsChanged scopes it to exactly the
-	// fields Reconcile reads (poolPerReplicaTPM and the claims loop above),
-	// so an AgentPool status write that doesn't touch those fields -- e.g.
-	// a Recommendation-only append from the other side of this same loop --
-	// does not re-trigger a TokenBudget recompute.
+	// The AgentPool watch below also needs GenerationChangedPredicate for the
+	// same reason: a value-based predicate (react only when ReactiveReplicas/
+	// PredictiveReplicas/CurrentReplicas/ObservedTokensPerMinute change) was
+	// tried first and still hot-looped live under real budget contention,
+	// because those fields are legitimately different on essentially every
+	// reconcile once real, continuously varying load drives them -- there is
+	// no value-based line between "the signal changed" and "the loop is
+	// spinning" when the signal itself never stops changing. Both
+	// controllers already fully recompute from scratch on their own 15s
+	// RequeueAfter (TokenBudget Lists all referencing pools; AgentPool Gets
+	// its budget), so the watch was only ever a sub-cadence latency
+	// optimization, not the sole coordination path. Create/Delete/Generic
+	// events still pass (GenerationChangedPredicate only overrides
+	// UpdateFunc), so a new or deleted pool still triggers reallocation
+	// immediately (FR-11).
 	return ctrl.NewControllerManagedBy(mgr).
 		For(&sluicev1alpha1.TokenBudget{}, builder.WithPredicates(predicate.GenerationChangedPredicate{})).
 		Watches(&sluicev1alpha1.AgentPool{}, handler.EnqueueRequestsFromMapFunc(mapPoolToBudget),
-			builder.WithPredicates(agentPoolClaimInputsChanged)).
+			builder.WithPredicates(predicate.GenerationChangedPredicate{})).
 		Complete(r)
-}
-
-// agentPoolClaimInputsChanged limits TokenBudget's watch on AgentPool to
-// events that can change the claim this reconciler builds for that pool.
-var agentPoolClaimInputsChanged = predicate.Funcs{
-	CreateFunc:  func(event.CreateEvent) bool { return true },
-	DeleteFunc:  func(event.DeleteEvent) bool { return true },
-	GenericFunc: func(event.GenericEvent) bool { return true },
-	UpdateFunc: func(e event.UpdateEvent) bool {
-		oldP, ok1 := e.ObjectOld.(*sluicev1alpha1.AgentPool)
-		newP, ok2 := e.ObjectNew.(*sluicev1alpha1.AgentPool)
-		if !ok1 || !ok2 {
-			return true
-		}
-		if oldP.Generation != newP.Generation {
-			return true
-		}
-		return oldP.Status.ReactiveReplicas != newP.Status.ReactiveReplicas ||
-			oldP.Status.PredictiveReplicas != newP.Status.PredictiveReplicas ||
-			oldP.Status.CurrentReplicas != newP.Status.CurrentReplicas ||
-			oldP.Status.ObservedTokensPerMinute != newP.Status.ObservedTokensPerMinute
-	},
 }
