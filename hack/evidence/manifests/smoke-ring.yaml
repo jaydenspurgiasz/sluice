@@ -1,0 +1,125 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: demo
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: redis } }
+  template:
+    metadata: { labels: { app: redis } }
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          ports: [{ containerPort: 6379 }]
+          resources: { requests: { cpu: 50m, memory: 32Mi } }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: demo
+spec:
+  selector: { app: redis }
+  ports: [{ port: 6379, targetPort: 6379 }]
+---
+# Load generator: a single, fixed-replica pod feeding the "smoke" Redis
+# queue via its own --output-queue fanout (fanout-mean=1, so one generated
+# task produces exactly one "smoke" arrival). Kept separate from the scaled
+# consumer deployment below -- if the generator were part of the scaled
+# deployment, each new replica would start generating its own independent
+# arrivals too, amplifying load with every scale-up instead of just adding
+# processing capacity. Its own queue ("smoke-loadgen") is distinct from the
+# target queue ("smoke") the worker loop always consumes from; without that
+# separation the generator would also compete to consume its own output.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: smoke-loadgen
+  namespace: demo
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: smoke-loadgen } }
+  template:
+    metadata:
+      labels: { app: smoke-loadgen, pool: smoke-loadgen }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "9090" }
+    spec:
+      containers:
+        - name: loadgen
+          image: sluice-reference-workload:evidence
+          imagePullPolicy: Never
+          args:
+            - --pool=smoke-loadgen
+            - --redis-addr=redis.demo.svc.cluster.local:6379
+            - --arrival-rate-per-min=600
+            - --output-queue=smoke
+            - --fanout-mean=1.0
+            - --service-time-mean-seconds=0.05
+            - --service-time-stddev-seconds=0.01
+          env:
+            - name: POD_NAME
+              valueFrom: { fieldRef: { fieldPath: metadata.name } }
+          ports: [{ containerPort: 9090 }]
+          resources: { requests: { cpu: 20m, memory: 32Mi } }
+---
+# Scale target Sluice actuates: pure consumers of the "smoke" queue. Starts
+# at 1 replica; the smoke test expects Sluice to drive it up as queue depth
+# builds under load the single replica can't keep up with.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: smoke-target
+  namespace: demo
+  labels: { app: smoke-target }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: smoke-target } }
+  template:
+    metadata:
+      labels: { app: smoke-target, pool: smoke }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+    spec:
+      containers:
+        - name: workload
+          image: sluice-reference-workload:evidence
+          imagePullPolicy: Never
+          args:
+            - --pool=smoke
+            - --redis-addr=redis.demo.svc.cluster.local:6379
+            - --input-queue=smoke
+            - --service-time-mean-seconds=2
+            - --service-time-stddev-seconds=0.3
+          env:
+            - name: POD_NAME
+              valueFrom: { fieldRef: { fieldPath: metadata.name } }
+          ports: [{ containerPort: 9090 }]
+          resources: { requests: { cpu: 20m, memory: 32Mi } }
+---
+apiVersion: sluice.dev/v1alpha1
+kind: AgentPool
+metadata:
+  name: smoke
+  namespace: demo
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: smoke-target
+  metrics:
+    demand: 'sluice_demo_queue_depth{pool="smoke",queue="smoke"}'
+    completionRate: 'sum(rate(agent_tasks_completed_total{pool="smoke"}[1m]))'
+  scaling:
+    minReplicas: 1
+    maxReplicas: 10
+    targetQueueLatencySeconds: 15
+    stabilizationWindowSeconds: 30
+    scaleUpRatePerMinute: 10
