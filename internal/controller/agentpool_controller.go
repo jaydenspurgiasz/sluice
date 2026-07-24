@@ -26,10 +26,12 @@ import (
 	"k8s.io/client-go/scale"
 	"k8s.io/client-go/tools/record"
 	ctrl "sigs.k8s.io/controller-runtime"
+	"sigs.k8s.io/controller-runtime/pkg/builder"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
 	"sigs.k8s.io/controller-runtime/pkg/handler"
 	"sigs.k8s.io/controller-runtime/pkg/log"
+	"sigs.k8s.io/controller-runtime/pkg/predicate"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
 	sluicev1alpha1 "github.com/sluice-dev/sluice/api/v1alpha1"
@@ -708,8 +710,17 @@ func (r *AgentPoolReconciler) SetupWithManager(mgr ctrl.Manager) error {
 		}
 		return reqs
 	}
+	// GenerationChangedPredicate on the primary resource is essential, not an
+	// optimization: every reconcile writes pool.Status (FR-5), and a status
+	// subresource write does not bump .metadata.generation but does produce a
+	// watch event. Without this filter the controller re-triggers on its own
+	// status write, forming a tight self-sustaining reconcile loop bounded
+	// only by API server latency -- confirmed live (hundreds of reconciles
+	// per second, unbounded status.recommendations growth) before this fix.
+	// Periodic reconciliation still happens via RequeueAfter; this predicate
+	// only suppresses the redundant watch-triggered one.
 	return ctrl.NewControllerManagedBy(mgr).
-		For(&sluicev1alpha1.AgentPool{}).
+		For(&sluicev1alpha1.AgentPool{}, builder.WithPredicates(predicate.GenerationChangedPredicate{})).
 		Watches(&sluicev1alpha1.TokenBudget{}, handler.EnqueueRequestsFromMapFunc(mapBudgetToPools)).
 		Complete(r)
 }

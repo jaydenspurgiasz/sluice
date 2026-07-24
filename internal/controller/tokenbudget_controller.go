@@ -11,8 +11,10 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 	ctrl "sigs.k8s.io/controller-runtime"
+	"sigs.k8s.io/controller-runtime/pkg/builder"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/handler"
+	"sigs.k8s.io/controller-runtime/pkg/predicate"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
 	sluicev1alpha1 "github.com/sluice-dev/sluice/api/v1alpha1"
@@ -161,8 +163,11 @@ func (r *TokenBudgetReconciler) SetupWithManager(mgr ctrl.Manager) error {
 			Namespace: p.Namespace, Name: p.Spec.Budget.BudgetRef,
 		}}}
 	}
+	// See the identical fix + comment on AgentPoolReconciler.SetupWithManager:
+	// without this, TokenBudget's own status write (FR-5-style allocation
+	// reporting) re-triggers its own reconcile every time, hot-looping.
 	return ctrl.NewControllerManagedBy(mgr).
-		For(&sluicev1alpha1.TokenBudget{}).
+		For(&sluicev1alpha1.TokenBudget{}, builder.WithPredicates(predicate.GenerationChangedPredicate{})).
 		Watches(&sluicev1alpha1.AgentPool{}, handler.EnqueueRequestsFromMapFunc(mapPoolToBudget)).
 		Complete(r)
 }
