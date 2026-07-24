@@ -1,0 +1,2 @@
+=== B5: Prometheus kill mid-burst ===
+2026-07-24T22:42:48Z pre-kill queue_depth=8748 currentReplicas=3 reactiveReplicas=10
