@@ -1,0 +1,9 @@
+apiVersion: sluice.dev/v1alpha1
+kind: TokenBudget
+metadata:
+  name: shared-llm-budget
+spec:
+  tokensPerMinute: 400000
+  requestsPerMinute: 5000
+  headroomPercent: 15
+  allocationPolicy: priority

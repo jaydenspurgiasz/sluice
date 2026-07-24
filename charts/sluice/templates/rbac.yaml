@@ -1,0 +1,84 @@
+# Least-privilege RBAC (NFR-4): Sluice CRDs, */scale, pods (get/list/watch/patch),
+# and events. No secrets. No deployments update beyond the scale subresource.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ include "sluice.fullname" . }}
+  labels:
+    {{- include "sluice.labels" . | nindent 4 }}
+rules:
+  - apiGroups: ["sluice.dev"]
+    resources: ["agentpools"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: ["sluice.dev"]
+    resources: ["agentpools/status"]
+    verbs: ["get", "update", "patch"]
+  - apiGroups: ["sluice.dev"]
+    resources: ["agentpools/finalizers"]
+    verbs: ["update"]
+  - apiGroups: ["sluice.dev"]
+    resources: ["tokenbudgets"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: ["sluice.dev"]
+    resources: ["tokenbudgets/status"]
+    verbs: ["get", "update", "patch"]
+  # Actuate replica counts via the scale subresource only. Target kinds are
+  # resolved through the discovery API, not by reading the workloads, so no
+  # get/list/watch on the full objects is required (NFR-4).
+  - apiGroups: ["apps"]
+    resources: ["deployments/scale", "statefulsets/scale", "replicasets/scale"]
+    verbs: ["get", "update", "patch"]
+  # Pod influence for safe scale-down is advisory via annotation (v0.3): patch only.
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch", "patch"]
+  - apiGroups: [""]
+    resources: ["events"]
+    verbs: ["create", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ include "sluice.fullname" . }}
+  labels:
+    {{- include "sluice.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ include "sluice.fullname" . }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "sluice.serviceAccountName" . }}
+    namespace: {{ .Release.Namespace }}
+---
+# Leader election (NFR-3): leases and events in the controller's own namespace.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "sluice.fullname" . }}-leader-election
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "sluice.labels" . | nindent 4 }}
+rules:
+  - apiGroups: ["coordination.k8s.io"]
+    resources: ["leases"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: [""]
+    resources: ["events"]
+    verbs: ["create", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "sluice.fullname" . }}-leader-election
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "sluice.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "sluice.fullname" . }}-leader-election
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "sluice.serviceAccountName" . }}
+    namespace: {{ .Release.Namespace }}

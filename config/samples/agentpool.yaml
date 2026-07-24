@@ -1,0 +1,35 @@
+apiVersion: sluice.dev/v1alpha1
+kind: AgentPool
+metadata:
+  name: researcher
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: researcher
+
+  metrics:
+    demand: 'redis_queue_depth{queue="researcher"}'
+    completionRate: 'rate(agent_tasks_completed_total{pool="researcher"}[2m])'
+    tokenRate: 'sum(rate(llm_tokens_total{pool="researcher"}[1m])) * 60'
+
+  scaling:
+    minReplicas: 1
+    maxReplicas: 20
+    targetQueueLatencySeconds: 30
+    stabilizationWindowSeconds: 300
+    scaleUpRatePerMinute: 4
+
+  budget:
+    budgetRef: shared-llm-budget
+    priority: 100
+
+  drain:
+    gracePeriodSeconds: 300
+    busyMetric: 'agent_pod_busy{pool="researcher"}'
+
+  predictive:
+    enabled: true
+    upstreamRefs: [{ poolRef: intake }]
+    minSamples: 30
+    maxContribution: 2.0

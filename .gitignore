@@ -1,1 +1,9 @@
 sluice-prd.md
+sluice-evidence-plan.md
+
+# Build output
+/bin/
+*.exe
+
+# Go
+vendor/

@@ -1,0 +1,34 @@
+image:
+  repository: ghcr.io/sluice-dev/sluice
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+# Base URL of the Prometheus HTTP API Sluice queries for demand and rate
+# signals. The only external dependency (NFR-10).
+prometheusURL: http://prometheus-operated.monitoring:9090
+
+# Samples older than this are treated as absent (FR-26).
+metricFreshness: 2m
+
+# Steady-state reconcile cadence (NFR-6).
+reconcileInterval: 15s
+
+# Leader election guarantees a single active writer (NFR-3).
+leaderElect: true
+
+replicaCount: 1
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+serviceAccount:
+  create: true
+  name: ""
+
+# Install the AgentPool CRD with the chart.
+installCRDs: true

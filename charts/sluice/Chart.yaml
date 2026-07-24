@@ -1,0 +1,14 @@
+apiVersion: v2
+name: sluice
+description: A budget-aware, feedforward autoscaler for multi-stage agentic pipelines on Kubernetes.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+home: https://github.com/sluice-dev/sluice
+sources:
+  - https://github.com/sluice-dev/sluice
+keywords:
+  - autoscaling
+  - agents
+  - llm
+  - kubernetes
