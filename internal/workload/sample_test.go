@@ -75,6 +75,28 @@ func TestInterArrival_MeanCloseToTarget(t *testing.T) {
 	}
 }
 
+func TestFanout_MeanCloseToTarget(t *testing.T) {
+	rng := newRNG()
+	const mean, n = 1.3, 20000
+	var sum int
+	for i := 0; i < n; i++ {
+		sum += Fanout(rng, mean)
+	}
+	got := float64(sum) / n
+	if math.Abs(got-mean) > 0.05 {
+		t.Fatalf("sample mean = %v, want close to %v", got, mean)
+	}
+}
+
+func TestFanout_NeverNegative(t *testing.T) {
+	rng := newRNG()
+	for i := 0; i < 1000; i++ {
+		if v := Fanout(rng, -1); v < 0 {
+			t.Fatalf("Fanout(-1) = %d, want >= 0", v)
+		}
+	}
+}
+
 func TestInterArrival_NonPositiveRateNeverFiresSoon(t *testing.T) {
 	rng := newRNG()
 	if d := InterArrival(rng, 0); d < time.Minute {

@@ -38,6 +38,25 @@ func Tokens(rng *rand.Rand, meanTokens float64) float64 {
 	return math.Exp(rng.NormFloat64()*sigma + mu)
 }
 
+// Fanout samples an integer number of downstream tasks produced by one
+// completed upstream task, averaging to fanoutMean over many samples via
+// randomized rounding (e.g. a mean of 1.3 yields 1 seventy percent of the
+// time and 2 the rest). This gives the downstream predictor real, learnable
+// but not perfectly noise-free signal -- coupling pipeline stages through
+// this is what lets an upstream surge become a downstream arrival surge
+// (PRD's B2 scenario), unlike per-stage independent synthetic arrivals.
+func Fanout(rng *rand.Rand, fanoutMean float64) int {
+	if fanoutMean < 0 {
+		fanoutMean = 0
+	}
+	whole := int(fanoutMean)
+	frac := fanoutMean - float64(whole)
+	if rng.Float64() < frac {
+		whole++
+	}
+	return whole
+}
+
 // InterArrival samples the wait until the next synthetic task arrival from an
 // exponential distribution, making arrivals a Poisson process at the given
 // mean rate per minute.
