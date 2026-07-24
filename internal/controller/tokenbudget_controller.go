@@ -13,6 +13,7 @@ import (
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/builder"
 	"sigs.k8s.io/controller-runtime/pkg/client"
+	"sigs.k8s.io/controller-runtime/pkg/event"
 	"sigs.k8s.io/controller-runtime/pkg/handler"
 	"sigs.k8s.io/controller-runtime/pkg/predicate"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
@@ -166,8 +167,40 @@ func (r *TokenBudgetReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	// See the identical fix + comment on AgentPoolReconciler.SetupWithManager:
 	// without this, TokenBudget's own status write (FR-5-style allocation
 	// reporting) re-triggers its own reconcile every time, hot-looping.
+	//
+	// The AgentPool watch below has the mirror-image problem to AgentPool's
+	// TokenBudget watch: GenerationChangedPredicate would silence the status
+	// updates (replica counts, observed tokens/minute) this reconciler exists
+	// to react to. agentPoolClaimInputsChanged scopes it to exactly the
+	// fields Reconcile reads (poolPerReplicaTPM and the claims loop above),
+	// so an AgentPool status write that doesn't touch those fields -- e.g.
+	// a Recommendation-only append from the other side of this same loop --
+	// does not re-trigger a TokenBudget recompute.
 	return ctrl.NewControllerManagedBy(mgr).
 		For(&sluicev1alpha1.TokenBudget{}, builder.WithPredicates(predicate.GenerationChangedPredicate{})).
-		Watches(&sluicev1alpha1.AgentPool{}, handler.EnqueueRequestsFromMapFunc(mapPoolToBudget)).
+		Watches(&sluicev1alpha1.AgentPool{}, handler.EnqueueRequestsFromMapFunc(mapPoolToBudget),
+			builder.WithPredicates(agentPoolClaimInputsChanged)).
 		Complete(r)
+}
+
+// agentPoolClaimInputsChanged limits TokenBudget's watch on AgentPool to
+// events that can change the claim this reconciler builds for that pool.
+var agentPoolClaimInputsChanged = predicate.Funcs{
+	CreateFunc:  func(event.CreateEvent) bool { return true },
+	DeleteFunc:  func(event.DeleteEvent) bool { return true },
+	GenericFunc: func(event.GenericEvent) bool { return true },
+	UpdateFunc: func(e event.UpdateEvent) bool {
+		oldP, ok1 := e.ObjectOld.(*sluicev1alpha1.AgentPool)
+		newP, ok2 := e.ObjectNew.(*sluicev1alpha1.AgentPool)
+		if !ok1 || !ok2 {
+			return true
+		}
+		if oldP.Generation != newP.Generation {
+			return true
+		}
+		return oldP.Status.ReactiveReplicas != newP.Status.ReactiveReplicas ||
+			oldP.Status.PredictiveReplicas != newP.Status.PredictiveReplicas ||
+			oldP.Status.CurrentReplicas != newP.Status.CurrentReplicas ||
+			oldP.Status.ObservedTokensPerMinute != newP.Status.ObservedTokensPerMinute
+	},
 }
