@@ -1,0 +1,191 @@
+# B1+B2 scenario: a two-stage pipeline (b12-upstream -> b12-downstream)
+# coupled through Redis, used to compare reactive-only scaling (B1) against
+# feedforward/predictive scaling (B2) under an identical upstream step-change
+# in arrival rate.
+#
+# b12-upstream is itself an AgentPool, fed by a fixed-replica loadgen and
+# fanning its completions onto b12-downstream's queue (fanout-mean=1.0,
+# deterministic 1:1, so the learned fanout ratio has zero variance and
+# clears predict.go's CV confidence gate cleanly). b12-downstream has a long
+# (3s) mean service time so reactive scaling visibly lags a surge -- a fast
+# downstream would drain fast enough that reactive scaling never falls
+# behind, collapsing the very difference this test exists to measure.
+#
+# Sizing (revision 2, after a first attempt oscillated instead of settling):
+# baseline arrival is 60/min; at 3s service time that needs 3 replicas at
+# steady state, so minReplicas=3 starts the pipeline at its own equilibrium
+# instead of climbing from 1 and overshooting. The surge scenario adds a
+# second, separate loadgen (b12-surge-loadgen, +90/min) rather than patching
+# this one, so triggering the surge does not restart the base loadgen pod and
+# create a flow discontinuity of its own. Combined post-surge arrival
+# (150/min) needs ~8 replicas at steady state -- mid-range against
+# maxReplicas=12, so neither reactive nor predictive clamps at the ceiling
+# and their difference stays visible. stabilizationWindowSeconds=120 (up
+# from 30) damps the ratchet-driven oscillation a shorter window couldn't
+# recover from. targetQueueLatencySeconds=45 (up from 10) is a legitimate
+# SLA knob that widens reactive's wait-for-queue-to-build lag relative to
+# prediction's immediate upstream-rate-based estimate, since reaction
+# otherwise only leads prediction by about one reconcile tick.
+#
+# b12-downstream's AgentPool is applied twice by the evidence procedure, not
+# both at once: first with spec.predictive omitted (B1, reactive-only),
+# then with spec.predictive.enabled=true and upstreamRefs=[b12-upstream]
+# (B2, feedforward) -- see hack/evidence/results/b1b2-report.md for the
+# exact sequence. Only the reactive-only variant is defined below; the
+# predictive variant is applied as a patch during the B2 run, and the
+# surge loadgen (further below) is applied only once ready to trigger it.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: b12-upstream-loadgen
+  namespace: demo
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: b12-upstream-loadgen } }
+  template:
+    metadata:
+      labels: { app: b12-upstream-loadgen, pool: b12-upstream-loadgen }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "9090" }
+    spec:
+      containers:
+        - name: loadgen
+          image: sluice-reference-workload:evidence
+          imagePullPolicy: Never
+          args:
+            - --pool=b12-upstream-loadgen
+            - --redis-addr=redis.demo.svc.cluster.local:6379
+            - --arrival-rate-per-min=60
+            - --output-queue=b12-upstream
+            - --fanout-mean=1.0
+            - --service-time-mean-seconds=0.05
+            - --service-time-stddev-seconds=0.01
+          ports: [{ containerPort: 9090 }]
+          resources: { requests: { cpu: 20m, memory: 32Mi } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: b12-upstream-target
+  namespace: demo
+  labels: { app: b12-upstream-target }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: b12-upstream-target } }
+  template:
+    metadata:
+      labels: { app: b12-upstream-target, pool: b12-upstream }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "9090" }
+    spec:
+      containers:
+        - name: workload
+          image: sluice-reference-workload:evidence
+          imagePullPolicy: Never
+          args:
+            - --pool=b12-upstream
+            - --redis-addr=redis.demo.svc.cluster.local:6379
+            - --input-queue=b12-upstream
+            - --output-queue=b12-downstream
+            - --fanout-mean=1.0
+            - --service-time-mean-seconds=0.3
+            - --service-time-stddev-seconds=0.05
+          ports: [{ containerPort: 9090 }]
+          resources: { requests: { cpu: 20m, memory: 32Mi } }
+---
+apiVersion: sluice.dev/v1alpha1
+kind: AgentPool
+metadata:
+  name: b12-upstream
+  namespace: demo
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: b12-upstream-target
+  metrics:
+    demand: 'sluice_demo_queue_depth{pool="b12-upstream",queue="b12-upstream"}'
+    completionRate: 'sum(rate(agent_tasks_completed_total{pool="b12-upstream"}[1m]))'
+  scaling:
+    minReplicas: 1
+    maxReplicas: 8
+    targetQueueLatencySeconds: 10
+    stabilizationWindowSeconds: 90
+    scaleUpRatePerMinute: 20
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: b12-downstream-target
+  namespace: demo
+  labels: { app: b12-downstream-target }
+spec:
+  replicas: 3
+  selector: { matchLabels: { app: b12-downstream-target } }
+  template:
+    metadata:
+      labels: { app: b12-downstream-target, pool: b12-downstream }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "9090" }
+    spec:
+      containers:
+        - name: workload
+          image: sluice-reference-workload:evidence
+          imagePullPolicy: Never
+          args:
+            - --pool=b12-downstream
+            - --redis-addr=redis.demo.svc.cluster.local:6379
+            - --input-queue=b12-downstream
+            - --service-time-mean-seconds=3
+            - --service-time-stddev-seconds=0.5
+          ports: [{ containerPort: 9090 }]
+          resources: { requests: { cpu: 20m, memory: 32Mi } }
+---
+apiVersion: sluice.dev/v1alpha1
+kind: AgentPool
+metadata:
+  name: b12-downstream
+  namespace: demo
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: b12-downstream-target
+  metrics:
+    demand: 'sluice_demo_queue_depth{pool="b12-downstream",queue="b12-downstream"}'
+    completionRate: 'sum(rate(agent_tasks_completed_total{pool="b12-downstream"}[1m]))'
+  scaling:
+    minReplicas: 3
+    maxReplicas: 12
+    targetQueueLatencySeconds: 45
+    stabilizationWindowSeconds: 120
+    scaleUpRatePerMinute: 20
+---
+# Surge loadgen: applied separately, only once the baseline pipeline has
+# been confirmed flat. Adds +90/min on top of the base 60/min (total
+# 150/min post-surge, ~8 replicas needed at steady state) without touching
+# or restarting b12-upstream-loadgen.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: b12-surge-loadgen
+  namespace: demo
+spec:
+  replicas: 0
+  selector: { matchLabels: { app: b12-surge-loadgen } }
+  template:
+    metadata:
+      labels: { app: b12-surge-loadgen, pool: b12-surge-loadgen }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "9090" }
+    spec:
+      containers:
+        - name: loadgen
+          image: sluice-reference-workload:evidence
+          imagePullPolicy: Never
+          args:
+            - --pool=b12-surge-loadgen
+            - --redis-addr=redis.demo.svc.cluster.local:6379
+            - --arrival-rate-per-min=90
+            - --output-queue=b12-upstream
+            - --fanout-mean=1.0
+            - --service-time-mean-seconds=0.05
+            - --service-time-stddev-seconds=0.01
+          ports: [{ containerPort: 9090 }]
+          resources: { requests: { cpu: 20m, memory: 32Mi } }

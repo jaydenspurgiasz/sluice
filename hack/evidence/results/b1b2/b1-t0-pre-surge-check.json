@@ -1,0 +1,147 @@
+{
+    "apiVersion": "sluice.dev/v1",
+    "kind": "AgentPool",
+    "metadata": {
+        "annotations": {
+            "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"sluice.dev/v1alpha1\",\"kind\":\"AgentPool\",\"metadata\":{\"annotations\":{},\"name\":\"b12-downstream\",\"namespace\":\"demo\"},\"spec\":{\"metrics\":{\"completionRate\":\"sum(rate(agent_tasks_completed_total{pool=\\\"b12-downstream\\\"}[1m]))\",\"demand\":\"sluice_demo_queue_depth{pool=\\\"b12-downstream\\\",queue=\\\"b12-downstream\\\"}\"},\"scaleTargetRef\":{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"name\":\"b12-downstream-target\"},\"scaling\":{\"maxReplicas\":12,\"minReplicas\":3,\"scaleUpRatePerMinute\":20,\"stabilizationWindowSeconds\":120,\"targetQueueLatencySeconds\":45}}}\n"
+        },
+        "creationTimestamp": "2026-07-24T23:37:30Z",
+        "finalizers": [
+            "sluice.dev/agentpool"
+        ],
+        "generation": 3,
+        "name": "b12-downstream",
+        "namespace": "demo",
+        "resourceVersion": "35446",
+        "uid": "84a28f7f-92e0-4676-9f20-e6dc098f3442"
+    },
+    "spec": {
+        "metrics": {
+            "completionRate": "sum(rate(agent_tasks_completed_total{pool=\"b12-downstream\"}[1m]))",
+            "demand": "sluice_demo_queue_depth{pool=\"b12-downstream\",queue=\"b12-downstream\"}"
+        },
+        "predictive": {
+            "enabled": false,
+            "maxContribution": 2,
+            "minSamples": 30,
+            "upstreamRefs": [
+                {
+                    "poolRef": "b12-upstream"
+                }
+            ]
+        },
+        "scaleTargetRef": {
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "name": "b12-downstream-target"
+        },
+        "scaling": {
+            "maxReplicas": 12,
+            "minReplicas": 3,
+            "scaleUpRatePerMinute": 20,
+            "stabilizationWindowSeconds": 120,
+            "targetQueueLatencySeconds": 45
+        }
+    },
+    "status": {
+        "bindingReason": "Stabilized",
+        "conditions": [
+            {
+                "lastTransitionTime": "2026-07-24T23:45:01Z",
+                "message": "predictive scaling not enabled for this pool",
+                "observedGeneration": 3,
+                "reason": "Prediction",
+                "status": "False",
+                "type": "PredictionUnreliable"
+            },
+            {
+                "lastTransitionTime": "2026-07-24T23:37:30Z",
+                "message": "wanted scale-down held because every pod is busy",
+                "observedGeneration": 3,
+                "reason": "BusyPods",
+                "status": "False",
+                "type": "Draining"
+            },
+            {
+                "lastTransitionTime": "2026-07-24T23:37:40Z",
+                "message": "metrics fresh; scaling on demand",
+                "observedGeneration": 3,
+                "reason": "MetricsHealthy",
+                "status": "False",
+                "type": "Degraded"
+            },
+            {
+                "lastTransitionTime": "2026-07-24T23:37:30Z",
+                "message": "allocation covers desired replicas",
+                "observedGeneration": 3,
+                "reason": "WithinBudget",
+                "status": "False",
+                "type": "BudgetThrottled"
+            },
+            {
+                "lastTransitionTime": "2026-07-24T23:37:30Z",
+                "message": "reconciled against live scale target",
+                "observedGeneration": 3,
+                "reason": "Reconciled",
+                "status": "True",
+                "type": "Ready"
+            }
+        ],
+        "currentReplicas": 12,
+        "desiredReplicas": 12,
+        "edgeLearned": [
+            {
+                "fanoutRatio": 0.8376632534139831,
+                "samples": 50,
+                "upstreamRef": "b12-upstream",
+                "variance": 0.11687884468891233
+            }
+        ],
+        "lastPredictionUpdate": "2026-07-24T23:50:01Z",
+        "lastScaleTime": "2026-07-24T23:53:02Z",
+        "learned": {
+            "fanoutRatio": 0.8376632534139831,
+            "samples": 50,
+            "serviceTimeSeconds": 10.332618602331971,
+            "warmupSeconds": 1
+        },
+        "observedCompletionRate": "2.436518358335967",
+        "observedDemand": "0",
+        "observedGeneration": 3,
+        "reactiveReplicas": 3,
+        "recommendations": [
+            {
+                "replicas": 11,
+                "time": "2026-07-24T23:52:47Z"
+            },
+            {
+                "replicas": 12,
+                "time": "2026-07-24T23:53:02Z"
+            },
+            {
+                "replicas": 12,
+                "time": "2026-07-24T23:53:17Z"
+            },
+            {
+                "replicas": 8,
+                "time": "2026-07-24T23:53:32Z"
+            },
+            {
+                "replicas": 3,
+                "time": "2026-07-24T23:53:47Z"
+            },
+            {
+                "replicas": 3,
+                "time": "2026-07-24T23:54:02Z"
+            },
+            {
+                "replicas": 3,
+                "time": "2026-07-24T23:54:17Z"
+            },
+            {
+                "replicas": 3,
+                "time": "2026-07-24T23:54:32Z"
+            }
+        ]
+    }
+}

@@ -1,0 +1,124 @@
+{
+    "apiVersion": "sluice.dev/v1",
+    "kind": "AgentPool",
+    "metadata": {
+        "annotations": {
+            "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"sluice.dev/v1alpha1\",\"kind\":\"AgentPool\",\"metadata\":{\"annotations\":{},\"name\":\"b12-downstream\",\"namespace\":\"demo\"},\"spec\":{\"metrics\":{\"completionRate\":\"sum(rate(agent_tasks_completed_total{pool=\\\"b12-downstream\\\"}[1m]))\",\"demand\":\"sluice_demo_queue_depth{pool=\\\"b12-downstream\\\",queue=\\\"b12-downstream\\\"}\"},\"scaleTargetRef\":{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"name\":\"b12-downstream-target\"},\"scaling\":{\"maxReplicas\":10,\"minReplicas\":1,\"scaleUpRatePerMinute\":20,\"stabilizationWindowSeconds\":30,\"targetQueueLatencySeconds\":10}}}\n"
+        },
+        "creationTimestamp": "2026-07-24T23:15:32Z",
+        "finalizers": [
+            "sluice.dev/agentpool"
+        ],
+        "generation": 2,
+        "name": "b12-downstream",
+        "namespace": "demo",
+        "resourceVersion": "31047",
+        "uid": "6f1589e7-7294-4680-83cf-5c8a5aea0523"
+    },
+    "spec": {
+        "metrics": {
+            "completionRate": "sum(rate(agent_tasks_completed_total{pool=\"b12-downstream\"}[1m]))",
+            "demand": "sluice_demo_queue_depth{pool=\"b12-downstream\",queue=\"b12-downstream\"}"
+        },
+        "predictive": {
+            "enabled": true,
+            "maxContribution": 2,
+            "minSamples": 30,
+            "upstreamRefs": [
+                {
+                    "poolRef": "b12-upstream"
+                }
+            ]
+        },
+        "scaleTargetRef": {
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "name": "b12-downstream-target"
+        },
+        "scaling": {
+            "maxReplicas": 10,
+            "minReplicas": 1,
+            "scaleUpRatePerMinute": 20,
+            "stabilizationWindowSeconds": 30,
+            "targetQueueLatencySeconds": 10
+        }
+    },
+    "status": {
+        "bindingReason": "Stabilized",
+        "conditions": [
+            {
+                "lastTransitionTime": "2026-07-24T23:23:18Z",
+                "message": "prediction meets confidence and warmup requirements",
+                "observedGeneration": 2,
+                "reason": "Prediction",
+                "status": "False",
+                "type": "PredictionUnreliable"
+            },
+            {
+                "lastTransitionTime": "2026-07-24T23:15:32Z",
+                "message": "wanted scale-down held because every pod is busy",
+                "observedGeneration": 2,
+                "reason": "BusyPods",
+                "status": "False",
+                "type": "Draining"
+            },
+            {
+                "lastTransitionTime": "2026-07-24T23:15:46Z",
+                "message": "metrics fresh; scaling on demand",
+                "observedGeneration": 2,
+                "reason": "MetricsHealthy",
+                "status": "False",
+                "type": "Degraded"
+            },
+            {
+                "lastTransitionTime": "2026-07-24T23:15:32Z",
+                "message": "allocation covers desired replicas",
+                "observedGeneration": 2,
+                "reason": "WithinBudget",
+                "status": "False",
+                "type": "BudgetThrottled"
+            },
+            {
+                "lastTransitionTime": "2026-07-24T23:15:32Z",
+                "message": "reconciled against live scale target",
+                "observedGeneration": 2,
+                "reason": "Reconciled",
+                "status": "True",
+                "type": "Ready"
+            }
+        ],
+        "currentReplicas": 7,
+        "desiredReplicas": 7,
+        "edgeLearned": [
+            {
+                "fanoutRatio": 0.8422949764170464,
+                "samples": 43,
+                "upstreamRef": "b12-upstream",
+                "variance": 0.02011244698722998
+            }
+        ],
+        "lastPredictionUpdate": "2026-07-24T23:26:34Z",
+        "lastScaleTime": "2026-07-24T23:26:04Z",
+        "learned": {
+            "fanoutRatio": 0.8422949764170464,
+            "samples": 44,
+            "serviceTimeSeconds": 7.966596251538885,
+            "warmupSeconds": 1.7585905773459523
+        },
+        "observedCompletionRate": "1.0159135239599393",
+        "observedDemand": "0",
+        "observedGeneration": 2,
+        "predictiveReplicas": 2,
+        "reactiveReplicas": 1,
+        "recommendations": [
+            {
+                "replicas": 7,
+                "time": "2026-07-24T23:26:19Z"
+            },
+            {
+                "replicas": 2,
+                "time": "2026-07-24T23:26:34Z"
+            }
+        ]
+    }
+}
