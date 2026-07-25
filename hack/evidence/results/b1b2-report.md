@@ -7,15 +7,27 @@ Under an identical upstream arrival-rate step-change (60/min baseline -> +90/min
 
 | | peak downstream queue depth | time-to-lead / bindingReason=Prediction |
 |---|---|---|
-| B1 (reactive-only) | **318** tasks | n/a -- reactive only, first authoritative replica change (4) at ~+29s, ClampMax(12) reached at +45s |
-| B2 (feedforward/predictive) | **44** tasks | predictive replicas (8) became the binding actuation reason at **~+26s** into the surge |
+| B1 (reactive-only) | 318 tasks | n/a -- reactive only, first authoritative replica change (4) at ~+29s, ClampMax(12) reached at +45s |
+| B2 (feedforward/predictive) | 44 tasks | predictive replicas (8) became the binding actuation reason at **~+26s** into the surge |
 
-Feedforward scaling held peak downstream backlog to roughly **1/7th** of the
-reactive-only peak, by starting to authorize additional replicas from
-upstream's *rising completion rate* rather than waiting for its own queue to
-build. This is the PRD's central leading-indicator claim, captured live
-against real Prometheus queries and real Redis-coupled queue depth, not a
-fake-client unit test.
+**The unconfounded, load-bearing claim is the timing, not the 318-vs-44
+magnitude:** `predictiveReplicas` pulled ahead of `reactiveReplicas` and
+became the binding actuation reason (`bindingReason=Prediction`) at +35s,
+while the downstream queue was still shallow (44) and still climbing --
+prediction acted on upstream's rising completion rate, not on downstream's
+own backlog. That is the PRD's leading-indicator claim, captured live
+against real Prometheus queries and real Redis-coupled queue depth.
+
+**The 318-vs-44 magnitude (~7x) should not be read as an isolated latency
+win**, and is not claimed as one: B2's run started from 6 actuated replicas
+at the moment the surge began, vs. B1's clean 3 -- a 2x starting-capacity
+head start caused by the baseline-drift artifact documented below, not by
+prediction correctly anticipating anything. An unknown share of the 318-vs-44
+gap is attributable to that unequal starting point rather than to prediction
+leading the surge. The two numbers are reported for transparency (they are
+real, measured values) but the magnitude of benefit is not cleanly isolated
+in this run -- only the *timing* (prediction leads, and leads while the queue
+is still shallow) is.
 
 ## Setup
 
@@ -112,11 +124,15 @@ replica counts showed.
   Little's Law estimate -- was transiently very high) decayed too slowly to
   wash out within the 9-minute warmup. The practical effect:
   `predictiveReplicas` was already 6 (vs. true-optimal 3) *before* the surge
-  began, clamped there by `maxContribution=2`. **The peak-queue-depth
-  headline (318 vs. 44) is still valid** -- it measures the surge response,
-  not the pre-surge baseline, and B1's reactive-only run started from the
-  clean, correct baseline (3) for a fair comparison of the *response*. But
-  **replica-hours and prediction-error-ratio are not reported here**: with
+  began, clamped there by `maxContribution=2`. **This means the 318-vs-44
+  peak-queue-depth magnitude is not a clean isolation of prediction's
+  benefit** -- B2 entered the surge with 2x B1's starting replica count, so
+  an unknown share of the gap is unequal starting capacity, not prediction
+  correctly anticipating the surge (see Headline result above for the
+  unconfounded claim this run does support: prediction led, and led while
+  the queue was still shallow). Both numbers are reported as measured, real
+  values, not withheld, but should not be cited as an isolated latency win.
+  **Replica-hours and prediction-error-ratio are not reported at all**: with
   B2's baseline already elevated before t=0, a replica-hours comparison over
   the transient window would unfairly charge B2 for replicas it was already
   running before the surge, and the learned service time (13.4s vs. true 3s)

@@ -30,23 +30,37 @@ the delta between the two same-workload rows (57.8 MB with an
 already-warmed-up process vs. 47.1 MB from a cold process that hadn't yet
 re-accumulated Go runtime/GC overhead) brackets the true per-object cost.
 
-## Reconcile latency (from `sluice_reconcile_duration_seconds`, this session's controller lifetime)
+## Reconcile latency (from `sluice_reconcile_duration_seconds`)
 
-Bucket-interpolated (linear within histogram buckets, not exact quantiles):
+Two readings, both bucket-interpolated (linear within histogram buckets, not
+exact quantiles):
+
+**Tier-2-isolated** (from `metrics-post-recovery.txt` -- a fresh manager
+process, restarted for the recovery test *after* B3 and B1/B2 had already
+been torn down, so this histogram is almost purely Tier 2's own initial
+sync + 400 convergence-test reconciles, not blended with earlier phases):
+
+| controller | count | p50 | p95 | p99 |
+|---|---|---|---|---|
+| agentpool | 601 | ~33ms | ~81ms | ~97ms |
+| tokenbudget | 61 | ~15ms | ~25ms | ~159ms (small sample, one slow outlier) |
+
+**Session-cumulative** (from `metrics-steady-200pools.txt`, captured before
+the recovery-test restart -- blends B3's contention scenario and the B1/B2
+predictive pipeline in with this phase, since the manager process hadn't
+restarted since the cross-watch predicate fix redeploy):
 
 | controller | count | p50 | p95 | p99 |
 |---|---|---|---|---|
 | agentpool | 2,687 | ~26ms | ~147ms | ~238ms |
 | tokenbudget | 508 | ~18ms | ~49ms | ~192ms |
 
-**Caveat:** this histogram is cumulative since the manager's last restart
-(the cross-watch predicate fix redeploy), so it blends B3's contention
-scenario, the B1/B2 predictive pipeline, and this Tier 2 phase -- not a
-Tier-2-isolated figure. All three phases share the same reconcile code path
-and comparable per-object cost (a handful of Kubernetes API calls plus a
-Prometheus query each), so the blended figure is a reasonable proxy for
-"typical reconcile cost," but it is not a clean 200-pool-only measurement.
-Raw histogram: `tier2/metrics-steady-200pools.txt`.
+The Tier-2-isolated figure (p95 ~81ms) is the defensible number for "reconcile
+latency at 200 objects." Note this is real-cluster reconcile latency,
+including Kubernetes API round-trips and a live Prometheus query per pool --
+it is not the pure in-memory decision-core latency (~7.5ms), which was a
+design-time estimate from before any cluster existed and should not be
+conflated with a measured, real-cluster number.
 
 ## Reconcile throughput and convergence under a bulk change
 
