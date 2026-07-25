@@ -1,0 +1,603 @@
+# HELP certwatcher_read_certificate_errors_total Total number of certificate read errors
+# TYPE certwatcher_read_certificate_errors_total counter
+certwatcher_read_certificate_errors_total 0
+# HELP certwatcher_read_certificate_total Total number of certificate reads
+# TYPE certwatcher_read_certificate_total counter
+certwatcher_read_certificate_total 0
+# HELP controller_runtime_active_workers Number of currently used workers per controller
+# TYPE controller_runtime_active_workers gauge
+controller_runtime_active_workers{controller="agentpool"} 0
+controller_runtime_active_workers{controller="tokenbudget"} 0
+# HELP controller_runtime_max_concurrent_reconciles Maximum number of concurrent reconciles per controller
+# TYPE controller_runtime_max_concurrent_reconciles gauge
+controller_runtime_max_concurrent_reconciles{controller="agentpool"} 1
+controller_runtime_max_concurrent_reconciles{controller="tokenbudget"} 1
+# HELP controller_runtime_reconcile_errors_total Total number of reconciliation errors per controller
+# TYPE controller_runtime_reconcile_errors_total counter
+controller_runtime_reconcile_errors_total{controller="agentpool"} 0
+controller_runtime_reconcile_errors_total{controller="tokenbudget"} 0
+# HELP controller_runtime_reconcile_panics_total Total number of reconciliation panics per controller
+# TYPE controller_runtime_reconcile_panics_total counter
+controller_runtime_reconcile_panics_total{controller="agentpool"} 0
+controller_runtime_reconcile_panics_total{controller="tokenbudget"} 0
+# HELP controller_runtime_reconcile_time_seconds Length of time per reconciliation per controller
+# TYPE controller_runtime_reconcile_time_seconds histogram
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="0.005"} 0
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="0.01"} 0
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="0.025"} 189
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="0.05"} 520
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="0.1"} 600
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="0.15"} 600
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="0.2"} 600
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="0.25"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="0.3"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="0.35"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="0.4"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="0.45"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="0.5"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="0.6"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="0.7"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="0.8"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="0.9"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="1"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="1.25"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="1.5"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="1.75"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="2"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="2.5"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="3"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="3.5"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="4"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="4.5"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="5"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="6"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="7"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="8"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="9"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="10"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="15"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="20"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="25"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="30"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="40"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="50"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="60"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="agentpool",le="+Inf"} 601
+controller_runtime_reconcile_time_seconds_sum{controller="agentpool"} 20.118994681
+controller_runtime_reconcile_time_seconds_count{controller="agentpool"} 601
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="0.005"} 1
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="0.01"} 17
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="0.025"} 58
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="0.05"} 59
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="0.1"} 60
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="0.15"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="0.2"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="0.25"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="0.3"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="0.35"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="0.4"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="0.45"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="0.5"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="0.6"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="0.7"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="0.8"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="0.9"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="1"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="1.25"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="1.5"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="1.75"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="2"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="2.5"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="3"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="3.5"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="4"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="4.5"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="5"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="6"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="7"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="8"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="9"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="10"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="15"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="20"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="25"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="30"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="40"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="50"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="60"} 61
+controller_runtime_reconcile_time_seconds_bucket{controller="tokenbudget",le="+Inf"} 61
+controller_runtime_reconcile_time_seconds_sum{controller="tokenbudget"} 0.9295748710000001
+controller_runtime_reconcile_time_seconds_count{controller="tokenbudget"} 61
+# HELP controller_runtime_reconcile_total Total number of reconciliations per controller
+# TYPE controller_runtime_reconcile_total counter
+controller_runtime_reconcile_total{controller="agentpool",result="error"} 0
+controller_runtime_reconcile_total{controller="agentpool",result="requeue"} 0
+controller_runtime_reconcile_total{controller="agentpool",result="requeue_after"} 601
+controller_runtime_reconcile_total{controller="agentpool",result="success"} 0
+controller_runtime_reconcile_total{controller="tokenbudget",result="error"} 0
+controller_runtime_reconcile_total{controller="tokenbudget",result="requeue"} 0
+controller_runtime_reconcile_total{controller="tokenbudget",result="requeue_after"} 61
+controller_runtime_reconcile_total{controller="tokenbudget",result="success"} 0
+# HELP controller_runtime_terminal_reconcile_errors_total Total number of terminal reconciliation errors per controller
+# TYPE controller_runtime_terminal_reconcile_errors_total counter
+controller_runtime_terminal_reconcile_errors_total{controller="agentpool"} 0
+controller_runtime_terminal_reconcile_errors_total{controller="tokenbudget"} 0
+# HELP controller_runtime_webhook_panics_total Total number of webhook panics
+# TYPE controller_runtime_webhook_panics_total counter
+controller_runtime_webhook_panics_total 0
+# HELP go_gc_duration_seconds A summary of the pause duration of garbage collection cycles.
+# TYPE go_gc_duration_seconds summary
+go_gc_duration_seconds{quantile="0"} 4.3418e-05
+go_gc_duration_seconds{quantile="0.25"} 7.5877e-05
+go_gc_duration_seconds{quantile="0.5"} 0.00015863
+go_gc_duration_seconds{quantile="0.75"} 0.000560457
+go_gc_duration_seconds{quantile="1"} 0.002303551
+go_gc_duration_seconds_sum 0.016060434
+go_gc_duration_seconds_count 39
+# HELP go_goroutines Number of goroutines that currently exist.
+# TYPE go_goroutines gauge
+go_goroutines 59
+# HELP go_info Information about the Go environment.
+# TYPE go_info gauge
+go_info{version="go1.26.5"} 1
+# HELP go_memstats_alloc_bytes Number of bytes allocated and still in use.
+# TYPE go_memstats_alloc_bytes gauge
+go_memstats_alloc_bytes 6.587272e+06
+# HELP go_memstats_alloc_bytes_total Total number of bytes allocated, even if freed.
+# TYPE go_memstats_alloc_bytes_total counter
+go_memstats_alloc_bytes_total 1.77768712e+08
+# HELP go_memstats_buck_hash_sys_bytes Number of bytes used by the profiling bucket hash table.
+# TYPE go_memstats_buck_hash_sys_bytes gauge
+go_memstats_buck_hash_sys_bytes 1.497733e+06
+# HELP go_memstats_frees_total Total number of frees.
+# TYPE go_memstats_frees_total counter
+go_memstats_frees_total 1.238261e+06
+# HELP go_memstats_gc_sys_bytes Number of bytes used for garbage collection system metadata.
+# TYPE go_memstats_gc_sys_bytes gauge
+go_memstats_gc_sys_bytes 3.71224e+06
+# HELP go_memstats_heap_alloc_bytes Number of heap bytes allocated and still in use.
+# TYPE go_memstats_heap_alloc_bytes gauge
+go_memstats_heap_alloc_bytes 6.587272e+06
+# HELP go_memstats_heap_idle_bytes Number of heap bytes waiting to be used.
+# TYPE go_memstats_heap_idle_bytes gauge
+go_memstats_heap_idle_bytes 8.8064e+06
+# HELP go_memstats_heap_inuse_bytes Number of heap bytes that are in use.
+# TYPE go_memstats_heap_inuse_bytes gauge
+go_memstats_heap_inuse_bytes 1.1116544e+07
+# HELP go_memstats_heap_objects Number of allocated objects.
+# TYPE go_memstats_heap_objects gauge
+go_memstats_heap_objects 39742
+# HELP go_memstats_heap_released_bytes Number of heap bytes released to OS.
+# TYPE go_memstats_heap_released_bytes gauge
+go_memstats_heap_released_bytes 6.144e+06
+# HELP go_memstats_heap_sys_bytes Number of heap bytes obtained from system.
+# TYPE go_memstats_heap_sys_bytes gauge
+go_memstats_heap_sys_bytes 1.9922944e+07
+# HELP go_memstats_last_gc_time_seconds Number of seconds since 1970 of last garbage collection.
+# TYPE go_memstats_last_gc_time_seconds gauge
+go_memstats_last_gc_time_seconds 1.7849378155251331e+09
+# HELP go_memstats_lookups_total Total number of pointer lookups.
+# TYPE go_memstats_lookups_total counter
+go_memstats_lookups_total 0
+# HELP go_memstats_mallocs_total Total number of mallocs.
+# TYPE go_memstats_mallocs_total counter
+go_memstats_mallocs_total 1.278003e+06
+# HELP go_memstats_mcache_inuse_bytes Number of bytes in use by mcache structures.
+# TYPE go_memstats_mcache_inuse_bytes gauge
+go_memstats_mcache_inuse_bytes 9184
+# HELP go_memstats_mcache_sys_bytes Number of bytes used for mcache structures obtained from system.
+# TYPE go_memstats_mcache_sys_bytes gauge
+go_memstats_mcache_sys_bytes 16072
+# HELP go_memstats_mspan_inuse_bytes Number of bytes in use by mspan structures.
+# TYPE go_memstats_mspan_inuse_bytes gauge
+go_memstats_mspan_inuse_bytes 205120
+# HELP go_memstats_mspan_sys_bytes Number of bytes used for mspan structures obtained from system.
+# TYPE go_memstats_mspan_sys_bytes gauge
+go_memstats_mspan_sys_bytes 310080
+# HELP go_memstats_next_gc_bytes Number of heap bytes when next garbage collection will take place.
+# TYPE go_memstats_next_gc_bytes gauge
+go_memstats_next_gc_bytes 1.2158626e+07
+# HELP go_memstats_other_sys_bytes Number of bytes used for other system allocations.
+# TYPE go_memstats_other_sys_bytes gauge
+go_memstats_other_sys_bytes 1.138571e+06
+# HELP go_memstats_stack_inuse_bytes Number of bytes in use by the stack allocator.
+# TYPE go_memstats_stack_inuse_bytes gauge
+go_memstats_stack_inuse_bytes 1.048576e+06
+# HELP go_memstats_stack_sys_bytes Number of bytes obtained from system for stack allocator.
+# TYPE go_memstats_stack_sys_bytes gauge
+go_memstats_stack_sys_bytes 1.048576e+06
+# HELP go_memstats_sys_bytes Number of bytes obtained from system.
+# TYPE go_memstats_sys_bytes gauge
+go_memstats_sys_bytes 2.7646216e+07
+# HELP go_threads Number of OS threads created.
+# TYPE go_threads gauge
+go_threads 10
+# HELP leader_election_master_status Gauge of if the reporting system is master of the relevant lease, 0 indicates backup, 1 indicates master. 'name' is the string used to identify the lease. Please make sure to group by name.
+# TYPE leader_election_master_status gauge
+leader_election_master_status{name="sluice.sluice.dev"} 1
+# HELP process_cpu_seconds_total Total user and system CPU time spent in seconds.
+# TYPE process_cpu_seconds_total counter
+process_cpu_seconds_total 3.78
+# HELP process_max_fds Maximum number of open file descriptors.
+# TYPE process_max_fds gauge
+process_max_fds 2.147483584e+09
+# HELP process_open_fds Number of open file descriptors.
+# TYPE process_open_fds gauge
+process_open_fds 10
+# HELP process_resident_memory_bytes Resident memory size in bytes.
+# TYPE process_resident_memory_bytes gauge
+process_resident_memory_bytes 4.7050752e+07
+# HELP process_start_time_seconds Start time of the process since unix epoch in seconds.
+# TYPE process_start_time_seconds gauge
+process_start_time_seconds 1.78493775782e+09
+# HELP process_virtual_memory_bytes Virtual memory size in bytes.
+# TYPE process_virtual_memory_bytes gauge
+process_virtual_memory_bytes 1.332989952e+09
+# HELP process_virtual_memory_max_bytes Maximum amount of virtual memory available in bytes.
+# TYPE process_virtual_memory_max_bytes gauge
+process_virtual_memory_max_bytes 1.8446744073709552e+19
+# HELP rest_client_requests_total Number of HTTP requests, partitioned by status code, method, and host.
+# TYPE rest_client_requests_total counter
+rest_client_requests_total{code="200",host="10.96.0.1:443",method="GET"} 615
+rest_client_requests_total{code="200",host="10.96.0.1:443",method="PUT"} 683
+rest_client_requests_total{code="201",host="10.96.0.1:443",method="POST"} 1
+# HELP sluice_budget_allocable_tokens_per_minute TokenBudget allocable capacity after the headroom reserve.
+# TYPE sluice_budget_allocable_tokens_per_minute gauge
+sluice_budget_allocable_tokens_per_minute{budget="tier2-budget-1",namespace="tier2"} 135000
+sluice_budget_allocable_tokens_per_minute{budget="tier2-budget-10",namespace="tier2"} 135000
+sluice_budget_allocable_tokens_per_minute{budget="tier2-budget-11",namespace="tier2"} 135000
+sluice_budget_allocable_tokens_per_minute{budget="tier2-budget-12",namespace="tier2"} 135000
+sluice_budget_allocable_tokens_per_minute{budget="tier2-budget-13",namespace="tier2"} 135000
+sluice_budget_allocable_tokens_per_minute{budget="tier2-budget-14",namespace="tier2"} 135000
+sluice_budget_allocable_tokens_per_minute{budget="tier2-budget-15",namespace="tier2"} 135000
+sluice_budget_allocable_tokens_per_minute{budget="tier2-budget-16",namespace="tier2"} 135000
+sluice_budget_allocable_tokens_per_minute{budget="tier2-budget-17",namespace="tier2"} 135000
+sluice_budget_allocable_tokens_per_minute{budget="tier2-budget-18",namespace="tier2"} 135000
+sluice_budget_allocable_tokens_per_minute{budget="tier2-budget-19",namespace="tier2"} 135000
+sluice_budget_allocable_tokens_per_minute{budget="tier2-budget-2",namespace="tier2"} 135000
+sluice_budget_allocable_tokens_per_minute{budget="tier2-budget-20",namespace="tier2"} 135000
+sluice_budget_allocable_tokens_per_minute{budget="tier2-budget-3",namespace="tier2"} 135000
+sluice_budget_allocable_tokens_per_minute{budget="tier2-budget-4",namespace="tier2"} 135000
+sluice_budget_allocable_tokens_per_minute{budget="tier2-budget-5",namespace="tier2"} 135000
+sluice_budget_allocable_tokens_per_minute{budget="tier2-budget-6",namespace="tier2"} 135000
+sluice_budget_allocable_tokens_per_minute{budget="tier2-budget-7",namespace="tier2"} 135000
+sluice_budget_allocable_tokens_per_minute{budget="tier2-budget-8",namespace="tier2"} 135000
+sluice_budget_allocable_tokens_per_minute{budget="tier2-budget-9",namespace="tier2"} 135000
+# HELP sluice_budget_saturated 1 when a TokenBudget's Saturated condition is True, 0 otherwise.
+# TYPE sluice_budget_saturated gauge
+sluice_budget_saturated{budget="tier2-budget-1",namespace="tier2"} 0
+sluice_budget_saturated{budget="tier2-budget-10",namespace="tier2"} 0
+sluice_budget_saturated{budget="tier2-budget-11",namespace="tier2"} 0
+sluice_budget_saturated{budget="tier2-budget-12",namespace="tier2"} 0
+sluice_budget_saturated{budget="tier2-budget-13",namespace="tier2"} 0
+sluice_budget_saturated{budget="tier2-budget-14",namespace="tier2"} 0
+sluice_budget_saturated{budget="tier2-budget-15",namespace="tier2"} 0
+sluice_budget_saturated{budget="tier2-budget-16",namespace="tier2"} 0
+sluice_budget_saturated{budget="tier2-budget-17",namespace="tier2"} 0
+sluice_budget_saturated{budget="tier2-budget-18",namespace="tier2"} 0
+sluice_budget_saturated{budget="tier2-budget-19",namespace="tier2"} 0
+sluice_budget_saturated{budget="tier2-budget-2",namespace="tier2"} 0
+sluice_budget_saturated{budget="tier2-budget-20",namespace="tier2"} 0
+sluice_budget_saturated{budget="tier2-budget-3",namespace="tier2"} 0
+sluice_budget_saturated{budget="tier2-budget-4",namespace="tier2"} 0
+sluice_budget_saturated{budget="tier2-budget-5",namespace="tier2"} 0
+sluice_budget_saturated{budget="tier2-budget-6",namespace="tier2"} 0
+sluice_budget_saturated{budget="tier2-budget-7",namespace="tier2"} 0
+sluice_budget_saturated{budget="tier2-budget-8",namespace="tier2"} 0
+sluice_budget_saturated{budget="tier2-budget-9",namespace="tier2"} 0
+# HELP sluice_decisions_total AgentPool reconcile outcomes by binding reason.
+# TYPE sluice_decisions_total counter
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-1",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-10",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-100",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-101",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-102",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-103",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-104",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-105",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-106",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-107",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-108",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-109",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-11",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-110",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-111",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-112",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-113",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-114",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-115",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-116",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-117",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-118",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-119",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-12",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-120",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-121",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-122",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-123",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-124",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-125",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-126",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-127",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-128",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-129",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-13",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-130",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-131",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-132",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-133",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-134",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-135",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-136",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-137",reason="Steady"} 4
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-138",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-139",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-14",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-140",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-141",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-142",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-143",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-144",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-145",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-146",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-147",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-148",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-149",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-15",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-150",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-151",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-152",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-153",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-154",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-155",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-156",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-157",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-158",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-159",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-16",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-160",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-161",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-162",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-163",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-164",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-165",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-166",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-167",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-168",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-169",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-17",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-170",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-171",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-172",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-173",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-174",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-175",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-176",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-177",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-178",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-179",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-18",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-180",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-181",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-182",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-183",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-184",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-185",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-186",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-187",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-188",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-189",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-19",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-190",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-191",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-192",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-193",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-194",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-195",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-196",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-197",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-198",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-199",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-2",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-20",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-200",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-21",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-22",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-23",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-24",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-25",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-26",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-27",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-28",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-29",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-3",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-30",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-31",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-32",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-33",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-34",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-35",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-36",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-37",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-38",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-39",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-4",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-40",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-41",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-42",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-43",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-44",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-45",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-46",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-47",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-48",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-49",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-5",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-50",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-51",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-52",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-53",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-54",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-55",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-56",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-57",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-58",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-59",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-6",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-60",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-61",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-62",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-63",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-64",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-65",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-66",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-67",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-68",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-69",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-7",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-70",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-71",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-72",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-73",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-74",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-75",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-76",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-77",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-78",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-79",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-8",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-80",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-81",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-82",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-83",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-84",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-85",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-86",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-87",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-88",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-89",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-9",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-90",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-91",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-92",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-93",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-94",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-95",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-96",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-97",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-98",reason="Steady"} 3
+sluice_decisions_total{namespace="tier2",pool="tier2-pool-99",reason="Steady"} 3
+# HELP sluice_reconcile_duration_seconds Time spent in one reconcile, by controller.
+# TYPE sluice_reconcile_duration_seconds histogram
+sluice_reconcile_duration_seconds_bucket{controller="agentpool",le="0.005"} 0
+sluice_reconcile_duration_seconds_bucket{controller="agentpool",le="0.01"} 0
+sluice_reconcile_duration_seconds_bucket{controller="agentpool",le="0.025"} 190
+sluice_reconcile_duration_seconds_bucket{controller="agentpool",le="0.05"} 522
+sluice_reconcile_duration_seconds_bucket{controller="agentpool",le="0.1"} 600
+sluice_reconcile_duration_seconds_bucket{controller="agentpool",le="0.25"} 601
+sluice_reconcile_duration_seconds_bucket{controller="agentpool",le="0.5"} 601
+sluice_reconcile_duration_seconds_bucket{controller="agentpool",le="1"} 601
+sluice_reconcile_duration_seconds_bucket{controller="agentpool",le="2.5"} 601
+sluice_reconcile_duration_seconds_bucket{controller="agentpool",le="5"} 601
+sluice_reconcile_duration_seconds_bucket{controller="agentpool",le="10"} 601
+sluice_reconcile_duration_seconds_bucket{controller="agentpool",le="+Inf"} 601
+sluice_reconcile_duration_seconds_sum{controller="agentpool"} 20.048269756
+sluice_reconcile_duration_seconds_count{controller="agentpool"} 601
+sluice_reconcile_duration_seconds_bucket{controller="tokenbudget",le="0.005"} 1
+sluice_reconcile_duration_seconds_bucket{controller="tokenbudget",le="0.01"} 17
+sluice_reconcile_duration_seconds_bucket{controller="tokenbudget",le="0.025"} 58
+sluice_reconcile_duration_seconds_bucket{controller="tokenbudget",le="0.05"} 59
+sluice_reconcile_duration_seconds_bucket{controller="tokenbudget",le="0.1"} 60
+sluice_reconcile_duration_seconds_bucket{controller="tokenbudget",le="0.25"} 61
+sluice_reconcile_duration_seconds_bucket{controller="tokenbudget",le="0.5"} 61
+sluice_reconcile_duration_seconds_bucket{controller="tokenbudget",le="1"} 61
+sluice_reconcile_duration_seconds_bucket{controller="tokenbudget",le="2.5"} 61
+sluice_reconcile_duration_seconds_bucket{controller="tokenbudget",le="5"} 61
+sluice_reconcile_duration_seconds_bucket{controller="tokenbudget",le="10"} 61
+sluice_reconcile_duration_seconds_bucket{controller="tokenbudget",le="+Inf"} 61
+sluice_reconcile_duration_seconds_sum{controller="tokenbudget"} 0.9227045859999998
+sluice_reconcile_duration_seconds_count{controller="tokenbudget"} 61
+# HELP workqueue_adds_total Total number of adds handled by workqueue
+# TYPE workqueue_adds_total counter
+workqueue_adds_total{controller="agentpool",name="agentpool"} 601
+workqueue_adds_total{controller="tokenbudget",name="tokenbudget"} 61
+# HELP workqueue_depth Current depth of workqueue
+# TYPE workqueue_depth gauge
+workqueue_depth{controller="agentpool",name="agentpool"} 0
+workqueue_depth{controller="tokenbudget",name="tokenbudget"} 0
+# HELP workqueue_longest_running_processor_seconds How many seconds has the longest running processor for workqueue been running.
+# TYPE workqueue_longest_running_processor_seconds gauge
+workqueue_longest_running_processor_seconds{controller="agentpool",name="agentpool"} 0
+workqueue_longest_running_processor_seconds{controller="tokenbudget",name="tokenbudget"} 0
+# HELP workqueue_queue_duration_seconds How long in seconds an item stays in workqueue before being requested
+# TYPE workqueue_queue_duration_seconds histogram
+workqueue_queue_duration_seconds_bucket{controller="agentpool",name="agentpool",le="1e-08"} 0
+workqueue_queue_duration_seconds_bucket{controller="agentpool",name="agentpool",le="1e-07"} 0
+workqueue_queue_duration_seconds_bucket{controller="agentpool",name="agentpool",le="1e-06"} 0
+workqueue_queue_duration_seconds_bucket{controller="agentpool",name="agentpool",le="9.999999999999999e-06"} 7
+workqueue_queue_duration_seconds_bucket{controller="agentpool",name="agentpool",le="9.999999999999999e-05"} 293
+workqueue_queue_duration_seconds_bucket{controller="agentpool",name="agentpool",le="0.001"} 324
+workqueue_queue_duration_seconds_bucket{controller="agentpool",name="agentpool",le="0.01"} 339
+workqueue_queue_duration_seconds_bucket{controller="agentpool",name="agentpool",le="0.1"} 401
+workqueue_queue_duration_seconds_bucket{controller="agentpool",name="agentpool",le="1"} 446
+workqueue_queue_duration_seconds_bucket{controller="agentpool",name="agentpool",le="10"} 601
+workqueue_queue_duration_seconds_bucket{controller="agentpool",name="agentpool",le="100"} 601
+workqueue_queue_duration_seconds_bucket{controller="agentpool",name="agentpool",le="1000"} 601
+workqueue_queue_duration_seconds_bucket{controller="agentpool",name="agentpool",le="+Inf"} 601
+workqueue_queue_duration_seconds_sum{controller="agentpool",name="agentpool"} 789.689849049001
+workqueue_queue_duration_seconds_count{controller="agentpool",name="agentpool"} 601
+workqueue_queue_duration_seconds_bucket{controller="tokenbudget",name="tokenbudget",le="1e-08"} 0
+workqueue_queue_duration_seconds_bucket{controller="tokenbudget",name="tokenbudget",le="1e-07"} 0
+workqueue_queue_duration_seconds_bucket{controller="tokenbudget",name="tokenbudget",le="1e-06"} 0
+workqueue_queue_duration_seconds_bucket{controller="tokenbudget",name="tokenbudget",le="9.999999999999999e-06"} 13
+workqueue_queue_duration_seconds_bucket{controller="tokenbudget",name="tokenbudget",le="9.999999999999999e-05"} 24
+workqueue_queue_duration_seconds_bucket{controller="tokenbudget",name="tokenbudget",le="0.001"} 26
+workqueue_queue_duration_seconds_bucket{controller="tokenbudget",name="tokenbudget",le="0.01"} 36
+workqueue_queue_duration_seconds_bucket{controller="tokenbudget",name="tokenbudget",le="0.1"} 42
+workqueue_queue_duration_seconds_bucket{controller="tokenbudget",name="tokenbudget",le="1"} 61
+workqueue_queue_duration_seconds_bucket{controller="tokenbudget",name="tokenbudget",le="10"} 61
+workqueue_queue_duration_seconds_bucket{controller="tokenbudget",name="tokenbudget",le="100"} 61
+workqueue_queue_duration_seconds_bucket{controller="tokenbudget",name="tokenbudget",le="1000"} 61
+workqueue_queue_duration_seconds_bucket{controller="tokenbudget",name="tokenbudget",le="+Inf"} 61
+workqueue_queue_duration_seconds_sum{controller="tokenbudget",name="tokenbudget"} 6.5063817580000025
+workqueue_queue_duration_seconds_count{controller="tokenbudget",name="tokenbudget"} 61
+# HELP workqueue_retries_total Total number of retries handled by workqueue
+# TYPE workqueue_retries_total counter
+workqueue_retries_total{controller="agentpool",name="agentpool"} 601
+workqueue_retries_total{controller="tokenbudget",name="tokenbudget"} 61
+# HELP workqueue_unfinished_work_seconds How many seconds of work has been done that is in progress and hasn't been observed by work_duration. Large values indicate stuck threads. One can deduce the number of stuck threads by observing the rate at which this increases.
+# TYPE workqueue_unfinished_work_seconds gauge
+workqueue_unfinished_work_seconds{controller="agentpool",name="agentpool"} 0
+workqueue_unfinished_work_seconds{controller="tokenbudget",name="tokenbudget"} 0
+# HELP workqueue_work_duration_seconds How long in seconds processing an item from workqueue takes.
+# TYPE workqueue_work_duration_seconds histogram
+workqueue_work_duration_seconds_bucket{controller="agentpool",name="agentpool",le="1e-08"} 0
+workqueue_work_duration_seconds_bucket{controller="agentpool",name="agentpool",le="1e-07"} 0
+workqueue_work_duration_seconds_bucket{controller="agentpool",name="agentpool",le="1e-06"} 0
+workqueue_work_duration_seconds_bucket{controller="agentpool",name="agentpool",le="9.999999999999999e-06"} 0
+workqueue_work_duration_seconds_bucket{controller="agentpool",name="agentpool",le="9.999999999999999e-05"} 0
+workqueue_work_duration_seconds_bucket{controller="agentpool",name="agentpool",le="0.001"} 0
+workqueue_work_duration_seconds_bucket{controller="agentpool",name="agentpool",le="0.01"} 0
+workqueue_work_duration_seconds_bucket{controller="agentpool",name="agentpool",le="0.1"} 600
+workqueue_work_duration_seconds_bucket{controller="agentpool",name="agentpool",le="1"} 601
+workqueue_work_duration_seconds_bucket{controller="agentpool",name="agentpool",le="10"} 601
+workqueue_work_duration_seconds_bucket{controller="agentpool",name="agentpool",le="100"} 601
+workqueue_work_duration_seconds_bucket{controller="agentpool",name="agentpool",le="1000"} 601
+workqueue_work_duration_seconds_bucket{controller="agentpool",name="agentpool",le="+Inf"} 601
+workqueue_work_duration_seconds_sum{controller="agentpool",name="agentpool"} 20.129573297999993
+workqueue_work_duration_seconds_count{controller="agentpool",name="agentpool"} 601
+workqueue_work_duration_seconds_bucket{controller="tokenbudget",name="tokenbudget",le="1e-08"} 0
+workqueue_work_duration_seconds_bucket{controller="tokenbudget",name="tokenbudget",le="1e-07"} 0
+workqueue_work_duration_seconds_bucket{controller="tokenbudget",name="tokenbudget",le="1e-06"} 0
+workqueue_work_duration_seconds_bucket{controller="tokenbudget",name="tokenbudget",le="9.999999999999999e-06"} 0
+workqueue_work_duration_seconds_bucket{controller="tokenbudget",name="tokenbudget",le="9.999999999999999e-05"} 0
+workqueue_work_duration_seconds_bucket{controller="tokenbudget",name="tokenbudget",le="0.001"} 0
+workqueue_work_duration_seconds_bucket{controller="tokenbudget",name="tokenbudget",le="0.01"} 17
+workqueue_work_duration_seconds_bucket{controller="tokenbudget",name="tokenbudget",le="0.1"} 60
+workqueue_work_duration_seconds_bucket{controller="tokenbudget",name="tokenbudget",le="1"} 61
+workqueue_work_duration_seconds_bucket{controller="tokenbudget",name="tokenbudget",le="10"} 61
+workqueue_work_duration_seconds_bucket{controller="tokenbudget",name="tokenbudget",le="100"} 61
+workqueue_work_duration_seconds_bucket{controller="tokenbudget",name="tokenbudget",le="1000"} 61
+workqueue_work_duration_seconds_bucket{controller="tokenbudget",name="tokenbudget",le="+Inf"} 61
+workqueue_work_duration_seconds_sum{controller="tokenbudget",name="tokenbudget"} 0.9302736789999997
+workqueue_work_duration_seconds_count{controller="tokenbudget",name="tokenbudget"} 61
