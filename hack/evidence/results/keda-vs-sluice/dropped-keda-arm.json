@@ -1,0 +1,1 @@
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"pool":"keda-b"},"value":[1785048190.501,"61"]},{"metric":{"pool":"keda-a"},"value":[1785048190.501,"71"]}]}}

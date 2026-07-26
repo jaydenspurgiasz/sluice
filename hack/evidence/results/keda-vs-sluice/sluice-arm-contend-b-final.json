@@ -1,0 +1,104 @@
+{
+    "apiVersion": "sluice.dev/v1",
+    "kind": "AgentPool",
+    "metadata": {
+        "annotations": {
+            "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"sluice.dev/v1alpha1\",\"kind\":\"AgentPool\",\"metadata\":{\"annotations\":{},\"name\":\"contend-b\",\"namespace\":\"demo\"},\"spec\":{\"budget\":{\"budgetRef\":\"contend-budget\",\"priority\":10},\"metrics\":{\"completionRate\":\"sum(rate(agent_tasks_completed_total{pool=\\\"contend-b\\\"}[1m]))\",\"demand\":\"sluice_demo_queue_depth{pool=\\\"contend-b\\\",queue=\\\"contend-b\\\"}\",\"tokenRate\":\"sum(rate(llm_tokens_total{pool=\\\"contend-b\\\"}[1m])) * 60\"},\"scaleTargetRef\":{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"name\":\"contend-b-target\"},\"scaling\":{\"maxReplicas\":6,\"minReplicas\":1,\"scaleUpRatePerMinute\":10,\"stabilizationWindowSeconds\":30,\"targetQueueLatencySeconds\":15}}}\n"
+        },
+        "creationTimestamp": "2026-07-26T06:43:29Z",
+        "finalizers": [
+            "sluice.dev/agentpool"
+        ],
+        "generation": 1,
+        "name": "contend-b",
+        "namespace": "demo",
+        "resourceVersion": "195780",
+        "uid": "f232a4ef-82b6-44e3-9493-f73c845d509f"
+    },
+    "spec": {
+        "budget": {
+            "budgetRef": "contend-budget",
+            "priority": 10
+        },
+        "metrics": {
+            "completionRate": "sum(rate(agent_tasks_completed_total{pool=\"contend-b\"}[1m]))",
+            "demand": "sluice_demo_queue_depth{pool=\"contend-b\",queue=\"contend-b\"}",
+            "tokenRate": "sum(rate(llm_tokens_total{pool=\"contend-b\"}[1m])) * 60"
+        },
+        "scaleTargetRef": {
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "name": "contend-b-target"
+        },
+        "scaling": {
+            "maxReplicas": 6,
+            "minReplicas": 1,
+            "scaleUpRatePerMinute": 10,
+            "stabilizationWindowSeconds": 30,
+            "targetQueueLatencySeconds": 15
+        }
+    },
+    "status": {
+        "bindingReason": "BudgetThrottled",
+        "conditions": [
+            {
+                "lastTransitionTime": "2026-07-26T06:43:29Z",
+                "message": "predictive scaling not enabled for this pool",
+                "observedGeneration": 1,
+                "reason": "Prediction",
+                "status": "False",
+                "type": "PredictionUnreliable"
+            },
+            {
+                "lastTransitionTime": "2026-07-26T06:43:29Z",
+                "message": "wanted scale-down held because every pod is busy",
+                "observedGeneration": 1,
+                "reason": "BusyPods",
+                "status": "False",
+                "type": "Draining"
+            },
+            {
+                "lastTransitionTime": "2026-07-26T06:43:44Z",
+                "message": "metrics fresh; scaling on demand",
+                "observedGeneration": 1,
+                "reason": "MetricsHealthy",
+                "status": "False",
+                "type": "Degraded"
+            },
+            {
+                "lastTransitionTime": "2026-07-26T06:44:44Z",
+                "message": "desired replicas exceed the TokenBudget allocation",
+                "observedGeneration": 1,
+                "reason": "LowerPriority",
+                "status": "True",
+                "type": "BudgetThrottled"
+            },
+            {
+                "lastTransitionTime": "2026-07-26T06:43:29Z",
+                "message": "reconciled against live scale target",
+                "observedGeneration": 1,
+                "reason": "Reconciled",
+                "status": "True",
+                "type": "Ready"
+            }
+        ],
+        "currentReplicas": 1,
+        "desiredReplicas": 1,
+        "lastScaleTime": "2026-07-26T06:46:29Z",
+        "observedCompletionRate": "1.1850151236869064",
+        "observedDemand": "555",
+        "observedGeneration": 1,
+        "observedTokensPerMinute": 37475,
+        "reactiveReplicas": 6,
+        "recommendations": [
+            {
+                "replicas": 6,
+                "time": "2026-07-26T06:46:29Z"
+            },
+            {
+                "replicas": 6,
+                "time": "2026-07-26T06:46:45Z"
+            }
+        ]
+    }
+}

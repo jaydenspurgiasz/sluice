@@ -1,0 +1,177 @@
+# KEDA-vs-Sluice comparison: the actual "why not just use KEDA" experiment,
+# not the budget-on/off ablation. Two arms, run sequentially against the
+# same mock provider and identical load profile (mirrors b3-budget-
+# contention.yaml's setup exactly, so the provider-capacity/arrival-rate
+# numbers are comparable to that scenario):
+#
+#   Arm A (this file, keda-a/keda-b): scaled by KEDA's native `redis`
+#   scaler on queue length (list KEDA users would actually configure for a
+#   Redis-queue-backed workload) -- no shared-budget concept, each
+#   ScaledObject reacts only to its own queue.
+#
+#   Arm B: hack/evidence/manifests/b3-budget-contention.yaml, re-applied as
+#   the Sluice-budgeted comparison (contend-a/contend-b sharing one
+#   TokenBudget).
+#
+# Both arms share: redis, mock-provider at 220,000 tokens/min real
+# capacity, 300 arrivals/min per pool, 1s mean service time,
+# 500 mean tokens/task, minReplicas=1/maxReplicas=6. KEDA's redis-scaler
+# listLength target (15) and cooldownPeriod (30s) are chosen to match
+# Sluice's targetQueueLatencySeconds=15 / stabilizationWindowSeconds=30 in
+# b3-budget-contention.yaml as closely as the two systems' configuration
+# models allow, so neither arm is deliberately handicapped.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keda-a-loadgen
+  namespace: demo
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: keda-a-loadgen } }
+  template:
+    metadata:
+      labels: { app: keda-a-loadgen, pool: keda-a-loadgen }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "9090" }
+    spec:
+      containers:
+        - name: loadgen
+          image: sluice-reference-workload:evidence
+          imagePullPolicy: Never
+          args:
+            - --pool=keda-a-loadgen
+            - --redis-addr=redis.demo.svc.cluster.local:6379
+            - --arrival-rate-per-min=300
+            - --output-queue=keda-a
+            - --fanout-mean=1.0
+            - --service-time-mean-seconds=0.05
+            - --service-time-stddev-seconds=0.01
+          ports: [{ containerPort: 9090 }]
+          resources: { requests: { cpu: 20m, memory: 32Mi } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keda-a-target
+  namespace: demo
+  labels: { app: keda-a-target }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: keda-a-target } }
+  template:
+    metadata:
+      labels: { app: keda-a-target, pool: keda-a }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "9090" }
+    spec:
+      containers:
+        - name: workload
+          image: sluice-reference-workload:evidence
+          imagePullPolicy: Never
+          args:
+            - --pool=keda-a
+            - --redis-addr=redis.demo.svc.cluster.local:6379
+            - --input-queue=keda-a
+            - --service-time-mean-seconds=1
+            - --service-time-stddev-seconds=0.2
+            - --provider-url=http://mock-provider.demo.svc.cluster.local:9091
+            - --tokens-per-task=500
+            - --provider-max-retries=2
+          ports: [{ containerPort: 9090 }]
+          resources: { requests: { cpu: 20m, memory: 32Mi } }
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: keda-a
+  namespace: demo
+spec:
+  scaleTargetRef:
+    name: keda-a-target
+  minReplicaCount: 1
+  maxReplicaCount: 6
+  pollingInterval: 15
+  cooldownPeriod: 30
+  triggers:
+    - type: redis
+      metadata:
+        address: redis.demo.svc.cluster.local:6379
+        listName: keda-a
+        listLength: "15"
+        activationListLength: "0"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keda-b-loadgen
+  namespace: demo
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: keda-b-loadgen } }
+  template:
+    metadata:
+      labels: { app: keda-b-loadgen, pool: keda-b-loadgen }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "9090" }
+    spec:
+      containers:
+        - name: loadgen
+          image: sluice-reference-workload:evidence
+          imagePullPolicy: Never
+          args:
+            - --pool=keda-b-loadgen
+            - --redis-addr=redis.demo.svc.cluster.local:6379
+            - --arrival-rate-per-min=300
+            - --output-queue=keda-b
+            - --fanout-mean=1.0
+            - --service-time-mean-seconds=0.05
+            - --service-time-stddev-seconds=0.01
+          ports: [{ containerPort: 9090 }]
+          resources: { requests: { cpu: 20m, memory: 32Mi } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keda-b-target
+  namespace: demo
+  labels: { app: keda-b-target }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: keda-b-target } }
+  template:
+    metadata:
+      labels: { app: keda-b-target, pool: keda-b }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "9090" }
+    spec:
+      containers:
+        - name: workload
+          image: sluice-reference-workload:evidence
+          imagePullPolicy: Never
+          args:
+            - --pool=keda-b
+            - --redis-addr=redis.demo.svc.cluster.local:6379
+            - --input-queue=keda-b
+            - --service-time-mean-seconds=1
+            - --service-time-stddev-seconds=0.2
+            - --provider-url=http://mock-provider.demo.svc.cluster.local:9091
+            - --tokens-per-task=500
+            - --provider-max-retries=2
+          ports: [{ containerPort: 9090 }]
+          resources: { requests: { cpu: 20m, memory: 32Mi } }
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: keda-b
+  namespace: demo
+spec:
+  scaleTargetRef:
+    name: keda-b-target
+  minReplicaCount: 1
+  maxReplicaCount: 6
+  pollingInterval: 15
+  cooldownPeriod: 30
+  triggers:
+    - type: redis
+      metadata:
+        address: redis.demo.svc.cluster.local:6379
+        listName: keda-b
+        listLength: "15"
+        activationListLength: "0"

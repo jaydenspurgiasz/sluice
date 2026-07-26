@@ -1,0 +1,105 @@
+{
+    "apiVersion": "sluice.dev/v1",
+    "kind": "AgentPool",
+    "metadata": {
+        "annotations": {
+            "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"sluice.dev/v1alpha1\",\"kind\":\"AgentPool\",\"metadata\":{\"annotations\":{},\"name\":\"contend-a\",\"namespace\":\"demo\"},\"spec\":{\"budget\":{\"budgetRef\":\"contend-budget\",\"priority\":100},\"metrics\":{\"completionRate\":\"sum(rate(agent_tasks_completed_total{pool=\\\"contend-a\\\"}[1m]))\",\"demand\":\"sluice_demo_queue_depth{pool=\\\"contend-a\\\",queue=\\\"contend-a\\\"}\",\"tokenRate\":\"sum(rate(llm_tokens_total{pool=\\\"contend-a\\\"}[1m])) * 60\"},\"scaleTargetRef\":{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"name\":\"contend-a-target\"},\"scaling\":{\"maxReplicas\":6,\"minReplicas\":1,\"scaleUpRatePerMinute\":10,\"stabilizationWindowSeconds\":30,\"targetQueueLatencySeconds\":15}}}\n"
+        },
+        "creationTimestamp": "2026-07-26T06:43:29Z",
+        "finalizers": [
+            "sluice.dev/agentpool"
+        ],
+        "generation": 1,
+        "name": "contend-a",
+        "namespace": "demo",
+        "resourceVersion": "195768",
+        "uid": "07e85e08-e33f-4095-96d3-874ae872835b"
+    },
+    "spec": {
+        "budget": {
+            "budgetRef": "contend-budget",
+            "priority": 100
+        },
+        "metrics": {
+            "completionRate": "sum(rate(agent_tasks_completed_total{pool=\"contend-a\"}[1m]))",
+            "demand": "sluice_demo_queue_depth{pool=\"contend-a\",queue=\"contend-a\"}",
+            "tokenRate": "sum(rate(llm_tokens_total{pool=\"contend-a\"}[1m])) * 60"
+        },
+        "scaleTargetRef": {
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "name": "contend-a-target"
+        },
+        "scaling": {
+            "maxReplicas": 6,
+            "minReplicas": 1,
+            "scaleUpRatePerMinute": 10,
+            "stabilizationWindowSeconds": 30,
+            "targetQueueLatencySeconds": 15
+        }
+    },
+    "status": {
+        "allocatedTokensPerMinute": 198000,
+        "bindingReason": "BudgetThrottled",
+        "conditions": [
+            {
+                "lastTransitionTime": "2026-07-26T06:43:29Z",
+                "message": "predictive scaling not enabled for this pool",
+                "observedGeneration": 1,
+                "reason": "Prediction",
+                "status": "False",
+                "type": "PredictionUnreliable"
+            },
+            {
+                "lastTransitionTime": "2026-07-26T06:43:29Z",
+                "message": "wanted scale-down held because every pod is busy",
+                "observedGeneration": 1,
+                "reason": "BusyPods",
+                "status": "False",
+                "type": "Draining"
+            },
+            {
+                "lastTransitionTime": "2026-07-26T06:43:44Z",
+                "message": "metrics fresh; scaling on demand",
+                "observedGeneration": 1,
+                "reason": "MetricsHealthy",
+                "status": "False",
+                "type": "Degraded"
+            },
+            {
+                "lastTransitionTime": "2026-07-26T06:45:59Z",
+                "message": "desired replicas exceed the TokenBudget allocation",
+                "observedGeneration": 1,
+                "reason": "LowerPriority",
+                "status": "True",
+                "type": "BudgetThrottled"
+            },
+            {
+                "lastTransitionTime": "2026-07-26T06:43:29Z",
+                "message": "reconciled against live scale target",
+                "observedGeneration": 1,
+                "reason": "Reconciled",
+                "status": "True",
+                "type": "Ready"
+            }
+        ],
+        "currentReplicas": 4,
+        "desiredReplicas": 5,
+        "lastScaleTime": "2026-07-26T06:46:44Z",
+        "observedCompletionRate": "4.754078453720377",
+        "observedDemand": "1133",
+        "observedGeneration": 1,
+        "observedTokensPerMinute": 140393,
+        "reactiveReplicas": 6,
+        "recommendations": [
+            {
+                "replicas": 6,
+                "time": "2026-07-26T06:46:29Z"
+            },
+            {
+                "replicas": 6,
+                "time": "2026-07-26T06:46:44Z"
+            }
+        ]
+    }
+}

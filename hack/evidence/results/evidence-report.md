@@ -3,8 +3,8 @@
 Assembled against `sluice-evidence-plan.md`. All measurements below are from
 a real `kind` cluster (not fake-client unit tests) unless noted. Individual
 scenario reports with full raw data: `b5-report.md`, `b3-report.md`,
-`b1b2-report.md`, `tier2-report.md`, and their sibling `results/*/` data
-directories.
+`b1b2-report.md`, `tier2-report.md`, `keda-vs-sluice-report.md`, and their
+sibling `results/*/` data directories.
 
 ## Disclosure (read this first)
 
@@ -18,11 +18,11 @@ below:
   measurement could start. Every number is a real, single-run measurement,
   not a projection or a cherry-pick from repeated runs — but it is not a
   statistical claim, and no error bars are reported.
-- **No CPU-based HPA baseline.** Only two of the plan's three baselines were
-  run: the reactive-vs-feedforward ablation (B1/B2) and the budgeted-vs-
-  unbudgeted ablation (B3). No resume line below depends on the CPU-HPA
-  comparison, so this gap doesn't cost a claim, but "why not just use HPA"
-  is not answered with data here.
+- **No CPU-based HPA baseline.** The reactive-vs-feedforward ablation
+  (B1/B2), the budgeted-vs-unbudgeted ablation (B3), and a KEDA comparison
+  (below) were run. No resume line below depends on the CPU-HPA comparison,
+  so this gap doesn't cost a claim, but "why not just use plain CPU-target
+  HPA" is not answered with data here.
 - **Queue depth, not a p95/p99 wait-time histogram, is used as the B1/B2
   latency proxy.** Queue depth and queue wait time are related (Little's
   Law) but not identical; no per-task wait-time histogram was instrumented.
@@ -55,8 +55,9 @@ below:
 | Metric | Result | Baseline | Confidence |
 |---|---|---|---|
 | Prediction leads reaction under an upstream surge | `predictiveReplicas` (8) exceeded `reactiveReplicas` (4) and became the binding actuation reason (`bindingReason=Prediction`) ~35s into the surge, while the downstream queue was still shallow (44) and climbing | Reactive-only (B1), identical load profile | High — timing is unconfounded by the baseline-drift artifact affecting B2 |
-| Provider 429 rate at saturation | **0** (budgeted) vs. **527** (unbudgeted), ~2 min each | Unbudgeted (budget removed, same pools/provider) | Real, single-run; magnitudes not duration-matched (see `b3-report.md`) |
-| Dropped tasks (429 past retry) at saturation | **0** dropped (budgeted) vs. **107** dropped (unbudgeted) | Unbudgeted | Same caveat as above |
+| Provider 429 rate at saturation, vs. a real independent autoscaler | **0** (Sluice, shared budget) vs. **680** (KEDA, two independent `ScaledObject`s on the same queue-depth signal) | **KEDA** (installed and run, not simulated — see `keda-vs-sluice-report.md`) | Real, single-run; KEDA's engagement explicitly verified (both targets sustained maxReplicas the whole window) before trusting this number |
+| Provider 429 rate, ablation (Sluice's own budget on vs. off) | 0 (budgeted) vs. 527 (unbudgeted), ~2 min each | Unbudgeted (Sluice, budget removed, same pools/provider) | Real, single-run; magnitudes not duration-matched (see `b3-report.md`); superseded as the headline by the KEDA comparison above |
+| Dropped tasks (429 past retry) at saturation, vs. KEDA | **0** dropped (Sluice) vs. **132** dropped (KEDA) | KEDA | Same run as the KEDA 429 comparison above |
 | Goodput at saturation | **Not isolated.** Completed-task counts (~1153 budgeted vs. ~2795 unbudgeted) run the *opposite* direction of a "budgeting improves throughput" claim -- but the two windows were not duration-matched and counters were cumulative, so this is not evidence budgeting reduced throughput either. No goodput claim is made. | — | Explicitly withheld |
 | Priority preemption under contention | Higher-priority pool always received its full request or the entire allocable ceiling; lower-priority pool received the remainder, **zero** twice when the higher-priority request alone saturated the budget | N/A (mechanism demonstration, live) | High — 6 consecutive live snapshots, real concurrently-varying demand |
 | Peak downstream queue depth, reactive vs. feedforward | 318 (B1) vs. 44 (B2) | Reactive-only, identical load profile | **Low as an isolated number** — confounded by B2's 2x starting-replica head start; see Disclosure |
@@ -119,10 +120,13 @@ either didn't produce or measured differently:
    Prometheus and a real multi-stage Redis-coupled pipeline (single run,
    kind cluster)."*
 2. *"Designed a priority-based token-budget allocator that drove a shared
-   LLM provider's rate-limit (429) errors from 527/2min to 0/2min under
-   ~1.6x real quota oversubscription (~350,000 vs. 220,000 tokens/min)
-   across two competing pools, with zero observed budget-invariant
-   violations across 6 live allocation snapshots under contention."*
+   LLM provider's rate-limit (429) errors to 0, vs. 680 for two independent
+   KEDA `ScaledObject`s scaling the same pools on the same queue-depth
+   signal — KEDA has no mechanism to coordinate a shared quota or enforce
+   priority across pools it scales independently. Zero observed
+   budget-invariant violations across 6 live allocation snapshots under
+   contention (single run, live kind cluster, KEDA installed and verified
+   engaged, not simulated)."*
 3. *"Sustained a reconcile p95 of ~81ms managing 200 controller objects
    (AgentPools + TokenBudgets) at ~48–58MB RSS total on a 4-CPU cluster;
    200 simultaneous spec changes converged within 8.3 seconds (~24
@@ -145,8 +149,8 @@ true yet, and fixed it."
 - `gen-tier2-scale.sh` — generator for the 200-pool/20-budget scenario.
 - `results/*.md` — this report plus one detailed report per scenario
   (`b5-report.md`, `b3-report.md`, `b1b2-report.md`, `tier2-report.md`,
-  `tier0-provenance.md`).
-- `results/{b3,b1b2,tier2}/` — raw JSON/text snapshots and poll transcripts
-  backing every number above, including a discarded first B1/B2 attempt
-  (prefixed `attempt1-discarded-*`) kept for transparency rather than
-  deleted.
+  `keda-vs-sluice-report.md`, `tier0-provenance.md`).
+- `results/{b3,b1b2,tier2,keda-vs-sluice}/` — raw JSON/text snapshots and
+  poll transcripts backing every number above, including a discarded first
+  B1/B2 attempt (prefixed `attempt1-discarded-*`) kept for transparency
+  rather than deleted.

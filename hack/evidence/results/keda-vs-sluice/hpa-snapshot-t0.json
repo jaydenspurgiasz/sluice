@@ -1,0 +1,219 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "autoscaling/v2",
+            "kind": "HorizontalPodAutoscaler",
+            "metadata": {
+                "annotations": {
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"keda.sh/v1alpha1\",\"kind\":\"ScaledObject\",\"metadata\":{\"annotations\":{},\"name\":\"keda-a\",\"namespace\":\"demo\"},\"spec\":{\"cooldownPeriod\":30,\"maxReplicaCount\":6,\"minReplicaCount\":1,\"pollingInterval\":15,\"scaleTargetRef\":{\"name\":\"keda-a-target\"},\"triggers\":[{\"metadata\":{\"activationListLength\":\"0\",\"address\":\"redis.demo.svc.cluster.local:6379\",\"listLength\":\"15\",\"listName\":\"keda-a\"},\"type\":\"redis\"}]}}\n"
+                },
+                "creationTimestamp": "2026-07-26T06:39:50Z",
+                "labels": {
+                    "app.kubernetes.io/managed-by": "keda-operator",
+                    "app.kubernetes.io/name": "keda-hpa-keda-a",
+                    "app.kubernetes.io/part-of": "keda-a",
+                    "app.kubernetes.io/version": "2.20.1",
+                    "scaledobject.keda.sh/name": "keda-a"
+                },
+                "name": "keda-hpa-keda-a",
+                "namespace": "demo",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "keda.sh/v1alpha1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "ScaledObject",
+                        "name": "keda-a",
+                        "uid": "6d7c3191-892f-4ea0-90fe-98d833f03f95"
+                    }
+                ],
+                "resourceVersion": "194248",
+                "uid": "3dabff4c-c4c2-45d8-9e19-fc7f93469002"
+            },
+            "spec": {
+                "maxReplicas": 6,
+                "metrics": [
+                    {
+                        "external": {
+                            "metric": {
+                                "name": "s0-redis-keda-a",
+                                "selector": {
+                                    "matchLabels": {
+                                        "scaledobject.keda.sh/name": "keda-a"
+                                    }
+                                }
+                            },
+                            "target": {
+                                "averageValue": "15",
+                                "type": "AverageValue"
+                            }
+                        },
+                        "type": "External"
+                    }
+                ],
+                "minReplicas": 1,
+                "scaleTargetRef": {
+                    "apiVersion": "apps/v1",
+                    "kind": "Deployment",
+                    "name": "keda-a-target"
+                }
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastTransitionTime": "2026-07-26T06:40:05Z",
+                        "message": "recent recommendations were higher than current one, applying the highest recent recommendation",
+                        "reason": "ScaleDownStabilized",
+                        "status": "True",
+                        "type": "AbleToScale"
+                    },
+                    {
+                        "lastTransitionTime": "2026-07-26T06:40:05Z",
+                        "message": "the HPA was able to successfully calculate a replica count from external metric s0-redis-keda-a(\u0026LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: keda-a,},MatchExpressions:[]LabelSelectorRequirement{},})",
+                        "reason": "ValidMetricFound",
+                        "status": "True",
+                        "type": "ScalingActive"
+                    },
+                    {
+                        "lastTransitionTime": "2026-07-26T06:40:20Z",
+                        "message": "the desired count is within the acceptable range",
+                        "reason": "DesiredWithinRange",
+                        "status": "False",
+                        "type": "ScalingLimited"
+                    }
+                ],
+                "currentMetrics": [
+                    {
+                        "external": {
+                            "current": {
+                                "averageValue": "11334m"
+                            },
+                            "metric": {
+                                "name": "s0-redis-keda-a",
+                                "selector": {
+                                    "matchLabels": {
+                                        "scaledobject.keda.sh/name": "keda-a"
+                                    }
+                                }
+                            }
+                        },
+                        "type": "External"
+                    }
+                ],
+                "currentReplicas": 6,
+                "desiredReplicas": 6,
+                "lastScaleTime": "2026-07-26T06:40:20Z"
+            }
+        },
+        {
+            "apiVersion": "autoscaling/v2",
+            "kind": "HorizontalPodAutoscaler",
+            "metadata": {
+                "annotations": {
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"keda.sh/v1alpha1\",\"kind\":\"ScaledObject\",\"metadata\":{\"annotations\":{},\"name\":\"keda-b\",\"namespace\":\"demo\"},\"spec\":{\"cooldownPeriod\":30,\"maxReplicaCount\":6,\"minReplicaCount\":1,\"pollingInterval\":15,\"scaleTargetRef\":{\"name\":\"keda-b-target\"},\"triggers\":[{\"metadata\":{\"activationListLength\":\"0\",\"address\":\"redis.demo.svc.cluster.local:6379\",\"listLength\":\"15\",\"listName\":\"keda-b\"},\"type\":\"redis\"}]}}\n"
+                },
+                "creationTimestamp": "2026-07-26T06:39:50Z",
+                "labels": {
+                    "app.kubernetes.io/managed-by": "keda-operator",
+                    "app.kubernetes.io/name": "keda-hpa-keda-b",
+                    "app.kubernetes.io/part-of": "keda-b",
+                    "app.kubernetes.io/version": "2.20.1",
+                    "scaledobject.keda.sh/name": "keda-b"
+                },
+                "name": "keda-hpa-keda-b",
+                "namespace": "demo",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "keda.sh/v1alpha1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "ScaledObject",
+                        "name": "keda-b",
+                        "uid": "3beb1b8c-614f-417a-815d-b7fa5e505ddf"
+                    }
+                ],
+                "resourceVersion": "194247",
+                "uid": "7b281da4-caa9-45b7-833f-50f8b5595ea2"
+            },
+            "spec": {
+                "maxReplicas": 6,
+                "metrics": [
+                    {
+                        "external": {
+                            "metric": {
+                                "name": "s0-redis-keda-b",
+                                "selector": {
+                                    "matchLabels": {
+                                        "scaledobject.keda.sh/name": "keda-b"
+                                    }
+                                }
+                            },
+                            "target": {
+                                "averageValue": "15",
+                                "type": "AverageValue"
+                            }
+                        },
+                        "type": "External"
+                    }
+                ],
+                "minReplicas": 1,
+                "scaleTargetRef": {
+                    "apiVersion": "apps/v1",
+                    "kind": "Deployment",
+                    "name": "keda-b-target"
+                }
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastTransitionTime": "2026-07-26T06:40:05Z",
+                        "message": "recent recommendations were higher than current one, applying the highest recent recommendation",
+                        "reason": "ScaleDownStabilized",
+                        "status": "True",
+                        "type": "AbleToScale"
+                    },
+                    {
+                        "lastTransitionTime": "2026-07-26T06:40:05Z",
+                        "message": "the HPA was able to successfully calculate a replica count from external metric s0-redis-keda-b(\u0026LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: keda-b,},MatchExpressions:[]LabelSelectorRequirement{},})",
+                        "reason": "ValidMetricFound",
+                        "status": "True",
+                        "type": "ScalingActive"
+                    },
+                    {
+                        "lastTransitionTime": "2026-07-26T06:40:05Z",
+                        "message": "the desired replica count is more than the maximum replica count",
+                        "reason": "TooManyReplicas",
+                        "status": "True",
+                        "type": "ScalingLimited"
+                    }
+                ],
+                "currentMetrics": [
+                    {
+                        "external": {
+                            "current": {
+                                "averageValue": "13667m"
+                            },
+                            "metric": {
+                                "name": "s0-redis-keda-b",
+                                "selector": {
+                                    "matchLabels": {
+                                        "scaledobject.keda.sh/name": "keda-b"
+                                    }
+                                }
+                            }
+                        },
+                        "type": "External"
+                    }
+                ],
+                "currentReplicas": 6,
+                "desiredReplicas": 6,
+                "lastScaleTime": "2026-07-26T06:40:20Z"
+            }
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}
